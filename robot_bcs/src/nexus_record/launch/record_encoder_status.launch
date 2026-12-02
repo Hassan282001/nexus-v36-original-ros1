@@ -1,0 +1,48 @@
+<launch>
+    <arg name="docker" default="True"/>
+    <arg name="output_location" default="/encoder_status.bag" if="$(arg docker)"/>
+    <arg name="output_location" default="$(find nexus_record)/bags/encoder_status.bag" unless="$(arg docker)"/>
+
+    <node name="encoder_recorder" pkg="rosbag" type="record" args="
+                                                            /nexus/encoder_sin_value_1
+                                                            /nexus/encoder_sin_value_2
+                                                            /nexus/encoder_sin_value_3
+                                                            /nexus/encoder_sin_value_4
+                                                            /nexus/encoder_sin_value_5
+                                                            /nexus/encoder_sin_value_6
+                                                            /nexus/encoder_sin_value_7
+                                                            /nexus/encoder_sin_value_8
+                                                            /nexus/encoder_sin_value_9
+                                                            /nexus/encoder_sin_value_10
+                                                            /nexus/encoder_sin_value_11
+                                                            /nexus/encoder_sin_value_12
+                                                            
+                                                            /nexus/encoder_cos_value_1
+                                                            /nexus/encoder_cos_value_2
+                                                            /nexus/encoder_cos_value_3
+                                                            /nexus/encoder_cos_value_4
+                                                            /nexus/encoder_cos_value_5
+                                                            /nexus/encoder_cos_value_6
+                                                            /nexus/encoder_cos_value_7
+                                                            /nexus/encoder_cos_value_8
+                                                            /nexus/encoder_cos_value_9
+                                                            /nexus/encoder_cos_value_10
+                                                            /nexus/encoder_cos_value_11
+                                                            /nexus/encoder_cos_value_12
+
+                                                            /nexus/encoder_health_1
+                                                            /nexus/encoder_health_2
+                                                            /nexus/encoder_health_3
+                                                            /nexus/encoder_health_4
+                                                            /nexus/encoder_health_5
+                                                            /nexus/encoder_health_6
+                                                            /nexus/encoder_health_7
+                                                            /nexus/encoder_health_8
+                                                            /nexus/encoder_health_9
+                                                            /nexus/encoder_health_10
+                                                            /nexus/encoder_health_11
+                                                            /nexus/encoder_health_12
+                                                            
+                                                            -O $(arg output_location)"/>
+</launch>
+

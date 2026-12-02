@@ -1,0 +1,182 @@
+<launch>
+    <include file="$(find nexus_static_transforms)/launch/V34/tf_tree_v34.launch">
+        <arg name="bed_height" value="6"/>
+        <arg name="frame_height_caller" value="False"/>
+    </include>
+
+    <arg name="using_delta_left" default="True"/>
+    <arg name="using_delta_mid" default="True"/>
+    <arg name="using_delta_right" default="True"/>
+
+    <param name="/delta_left_active" value="$(arg using_delta_left)"/>
+    <param name="/delta_mid_active" value="$(arg using_delta_mid)"/>
+    <param name="/delta_right_active" value="$(arg using_delta_right)"/>
+
+    <arg name="debug_mid" default="False"/>
+    <arg name="debug_left" default="False"/>
+    <arg name="debug_right" default="False"/>
+
+    <arg name="exhaustive_debug_time_projector" default="False"/>
+    <arg name="max_acceleration" default="35"/>
+    <arg name="project_time" default="True"/>
+ 
+    <arg name="rest_position_x_mid" default="-0.25"/>
+    <arg name="rest_position_y_mid" default="0.0"/>
+ 
+    <arg name="rest_position_x_left" default="0.0"/>
+    <arg name="rest_position_y_left" default="-0.25"/>
+ 
+    <arg name="rest_position_x_right" default="0.0"/>
+    <arg name="rest_position_y_right" default="0.25"/>
+ 
+    <arg name="duration_from_file" default="False"/>
+    <arg name="check_upcoming" default="False"/>
+
+    <arg name="filter_by_radius" default="False"/>
+    <arg name="filter_radius_threshold" default="0.1"/>
+    <arg name="filter_close_to_crop" default="False"/>
+
+    <include file="$(find nexus_controllers)/launch/test/test_onestep_controller.launch">
+        <arg name="using_delta_left" value="$(arg using_delta_left)"/>
+        <arg name="using_delta_right" value="$(arg using_delta_right)"/>
+        <arg name="using_delta_mid" value="$(arg using_delta_mid)"/>
+ 
+        <arg name="debug_mid" value="$(arg debug_mid)"/>
+        <arg name="debug_right" value="$(arg debug_right)"/>
+        <arg name="debug_left" value="$(arg debug_left)"/>
+
+        <arg name="bag_test_mode" value="False"/>
+        <arg name="odom_topic" value="odometry/filtered"/>
+        <arg name="sim_mode" value="True"/>
+        <arg name="exhaustive_debug_time_projector" value="$(arg exhaustive_debug_time_projector)"/>
+        <arg name="max_acceleration" value="$(arg max_acceleration)"/>
+        <arg name="project_time" value="$(arg project_time)"/>
+
+        <arg name="rest_position_x_mid" default="$(arg rest_position_x_mid)"/>
+        <arg name="rest_position_y_mid" default="$(arg rest_position_y_mid)"/>
+
+        <arg name="rest_position_x_left" default="$(arg rest_position_x_left)"/>
+        <arg name="rest_position_y_left" default="$(arg rest_position_y_left)"/>
+
+        <arg name="rest_position_x_right" default="$(arg rest_position_x_right)"/>
+        <arg name="rest_position_y_right" default="$(arg rest_position_y_right)"/>
+
+        <arg name="duration_from_file" default="$(arg duration_from_file)"/>
+
+    </include>
+
+    <include file="$(find nexus_controllers)/launch/dummy_interface.launch">
+        <arg name="robot_name" value="mid"/>
+    </include>
+
+    <include file="$(find nexus_controllers)/launch/dummy_interface.launch">
+        <arg name="robot_name" value="left"/>    
+    </include>
+   
+    <include file="$(find nexus_controllers)/launch/dummy_interface.launch">
+        <arg name="robot_name" value="right"/>
+    </include>
+
+    <arg name="weed_slam" default="True"/>
+    <arg name="crop_slam" default="False"/>
+
+    <arg name="modulate_velocity" default="False"/>
+    <arg name="fast_speed" default="0.15"/>
+    <arg name="slow_speed" default="0.05"/>
+
+    <arg name="left_arm_left_object_exclusion_enable" default="true"/> 
+    <arg name="left_arm_right_object_exclusion_enable" default="true"/>
+    <arg name="left_arm_left_object_exclusion_offset" default="0"/>
+    <arg name="left_arm_right_object_exclusion_offset" default="0"/>
+
+    <arg name="mid_arm_left_object_exclusion_enable" default="true"/> 
+    <arg name="mid_arm_right_object_exclusion_enable" default="true"/>
+    <arg name="mid_arm_left_object_exclusion_offset" default="0"/>
+    <arg name="mid_arm_right_object_exclusion_offset" default="0"/>
+
+    <arg name="right_arm_left_object_exclusion_enable" default="true"/> 
+    <arg name="right_arm_right_object_exclusion_enable" default="true"/>
+    <arg name="right_arm_left_object_exclusion_offset" default="0"/>
+    <arg name="right_arm_right_object_exclusion_offset" default="0"/>
+
+    <group if="$(arg using_delta_left)">
+        <include file="$(find nexus_controllers)/launch/weed_assigner.launch">
+            <arg name="camera_name" value="left"/>
+            <arg name="weed_slam" value="$(arg weed_slam)"/>
+            <arg name="crop_slam" value="$(arg crop_slam)"/>
+            <arg name="modulate_velocity" value="$(arg modulate_velocity)"/>
+            <arg name="odom_topic" value="odometry/filtered"/>
+            <arg name="filter_by_radius" value="$(arg filter_by_radius)"/>
+            <arg name="left_object_exclusion_offset" value="$(arg left_arm_left_object_exclusion_offset)"/>
+            <arg name="right_object_exclusion_offset" value="$(arg left_arm_right_object_exclusion_offset)"/>
+            <arg name="left_object_exclusion_enable" value="$(arg left_arm_left_object_exclusion_enable)"/>
+            <arg name="right_object_exclusion_enable" value="$(arg left_arm_right_object_exclusion_enable)"/>
+        </include>
+
+        <group if="$(arg filter_by_radius)">
+            <include file="$(find nexus_filters)/launch/radius_filter.launch">
+                <arg name="camera_name" value="left"/>
+                <arg name="radius" value="$(arg filter_radius_threshold)"/>
+                <arg name="filter_close_to_crop" value="$(arg filter_close_to_crop)"/>
+            </include>
+        </group>
+    </group>
+
+    <group if="$(arg using_delta_mid)">
+        <include file="$(find nexus_controllers)/launch/weed_assigner.launch">
+            <arg name="camera_name" value="mid"/>
+            <arg name="weed_slam" value="$(arg weed_slam)"/>
+            <arg name="crop_slam" value="$(arg crop_slam)"/>
+            <arg name="modulate_velocity" value="$(arg modulate_velocity)"/>
+            <arg name="odom_topic" value="odometry/filtered"/>
+            <arg name="filter_by_radius" value="$(arg filter_by_radius)"/>
+            <arg name="left_object_exclusion_offset" value="$(arg mid_arm_left_object_exclusion_offset)"/>
+            <arg name="right_object_exclusion_offset" value="$(arg mid_arm_right_object_exclusion_offset)"/>
+            <arg name="left_object_exclusion_enable" value="$(arg mid_arm_left_object_exclusion_enable)"/>
+            <arg name="right_object_exclusion_enable" value="$(arg mid_arm_right_object_exclusion_enable)"/>
+        </include>
+
+        <group if="$(arg filter_by_radius)">
+            <include file="$(find nexus_filters)/launch/radius_filter.launch">
+                <arg name="camera_name" value="mid"/>
+                <arg name="radius" value="$(arg filter_radius_threshold)"/>
+                <arg name="filter_close_to_crop" value="$(arg filter_close_to_crop)"/>
+
+            </include>
+        </group>
+    </group>
+
+    <group if="$(arg using_delta_right)">
+        <include file="$(find nexus_controllers)/launch/weed_assigner.launch">
+            <arg name="camera_name" value="right"/>
+            <arg name="weed_slam" value="$(arg weed_slam)"/>
+            <arg name="crop_slam" value="$(arg crop_slam)"/>
+            <arg name="modulate_velocity" value="$(arg modulate_velocity)"/>
+            <arg name="odom_topic" value="odometry/filtered"/>
+            <arg name="filter_by_radius" value="$(arg filter_by_radius)"/>
+            <arg name="left_object_exclusion_offset" value="$(arg right_arm_left_object_exclusion_offset)"/>
+            <arg name="right_object_exclusion_offset" value="$(arg right_arm_right_object_exclusion_offset)"/>
+            <arg name="left_object_exclusion_enable" value="$(arg right_arm_left_object_exclusion_enable)"/>
+            <arg name="right_object_exclusion_enable" value="$(arg right_arm_right_object_exclusion_enable)"/>
+        </include>
+
+        <group if="$(arg filter_by_radius)">
+            <include file="$(find nexus_filters)/launch/radius_filter.launch">
+                <arg name="camera_name" value="right"/>
+                <arg name="radius" value="$(arg filter_radius_threshold)"/>
+                <arg name="filter_close_to_crop" value="$(arg filter_close_to_crop)"/>
+            </include>
+        </group>
+    </group>
+
+    <group if="$(arg modulate_velocity)">
+        <include file="$(find nexus_velocity_manager)/launch/velocity_manager.launch">
+            <!-- <arg name="fast_speed" value="$(arg fast_speed)"/>
+            <arg name="slow_speed" value="$(arg slow_speed)"/>
+            <arg name="odom_topic" value="odometry/filtered"/> -->
+            <arg name="velocity_topic" value="velocity"/>
+        </include>
+    </group>
+
+</launch>
+

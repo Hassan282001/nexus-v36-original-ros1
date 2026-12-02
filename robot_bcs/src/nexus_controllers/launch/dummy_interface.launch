@@ -1,0 +1,18 @@
+<launch>
+    
+    <arg name="robot_name" default="mid"/>
+
+    <node ns="nexus" name="dummy_$(arg robot_name)" pkg="nexus_controllers" type="dummy_interface_node" output="screen">
+        <remap from="trajectory_action" to="$(arg robot_name)_delta_base_frame_trajectory_action" />
+        <remap from="gripper_action" to="$(arg robot_name)_gripper_action" />
+        <remap from="blow_action" to="$(arg robot_name)_blow_action" />
+        <remap from="pause_robot_interface" to="pause_robot_interface_$(arg robot_name)_delta"/>
+        <remap from="delta_topic" to="$(arg robot_name)_delta_delta_pose"/>
+
+        <param name="delta_frame_name" value="$(arg robot_name)_delta_base_frame"/>
+        <param name="delta_ee_name" value="$(arg robot_name)_delta_end_effector"/>
+        <param name="delta_gripper_frame" value="$(arg robot_name)_delta_gripper_frame"/>
+        
+    </node>
+
+</launch>

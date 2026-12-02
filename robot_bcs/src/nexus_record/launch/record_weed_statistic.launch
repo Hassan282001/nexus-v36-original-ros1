@@ -1,0 +1,30 @@
+<launch>
+    <arg name="docker" default="True"/>
+    <arg name="output_location" default="/weed_statistics.bag" if="$(arg docker)"/>
+    <arg name="output_location" default="$(find nexus_record)/bags/weed_statistics.bag" unless="$(arg docker)"/>
+    
+    <arg name="delta_name"/>
+    <arg name="weed_topic" default="$(arg delta_name)_overhead/weed_measurements"/>
+    <arg name="crop_topic" default="$(arg delta_name)_overhead/crop_measurements"/>
+    <arg name="slam_topic_weed" default="landmarks/$(arg delta_name)/weed"/>
+    <arg name="slam_topic_crop" default="landmarks/$(arg delta_name)/crop"/>
+    <arg name="assigner_topic" default="$(arg delta_name)_delta_weed_landmarks"/>
+    <arg name="pulled_weed_topic" default="$(arg delta_name)_delta_weed_attempted"/>
+    <arg name="abandoned_weed_topic" default="$(arg delta_name)_delta_weed_abandoned"/>
+    <arg name="general_error_topic" default="$(arg delta_name)_delta_weed_error"/>
+    <arg name="collision_error_topic" default="$(arg delta_name)_collision_weed_error"/>
+    <arg name="commanded_topic" default="$(arg delta_name)_delta_weed_commanded"/>
+
+    <node name="weed_statistics_recorder" pkg="rosbag" type="record" args="
+                                                            $(arg weed_topic)
+                                                            $(arg crop_topic)
+                                                            $(arg slam_topic_weed)
+                                                            $(arg slam_topic_crop)
+                                                            $(arg assigner_topic)
+                                                            $(arg pulled_weed_topic)
+                                                            $(arg abandoned_weed_topic)
+                                                            $(arg general_error_topic)            
+                                                            $(arg collision_error_topic)
+                                                            $(arg commanded_topic)                                             
+                                                           -O $(arg output_location)"/>
+</launch>

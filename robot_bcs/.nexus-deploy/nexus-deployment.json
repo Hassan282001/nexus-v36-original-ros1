@@ -1,0 +1,27 @@
+{
+    "project_name": "robot-bcs",
+    "project_version": "{vars-embed:project_version}",
+    "env_vars": {
+        "NEXUS_REGISTRY_URL": "{env:NEXUS_REGISTRY_URL}",
+        "ROS_MASTER_URI": "{env:ROS_MASTER_URI}",
+        "ROS_IP": "{env:ROS_IP}",
+        "BCS_TAG": "{vars-embed:project_version}",
+        "CS_BUILD_TAG": "{env:CS_BUILD_TAG}",
+        "CS_CORE_TAG": "{env:CS_CORE_TAG}"
+    },
+    "docker_images": [
+        "registry.digitalocean.com/nexus-robotics/robot/bcs:{vars-embed:project_version}"
+    ],
+    "portainer_deployment": null,
+    "git_deployment": {
+        "git_repo": "git@bitbucket.org:nexus_robotics/robot-bcs.git",
+        "post_deploy_command": "docker-compose run clean && docker-compose run compile",
+        "start_stop_commands": null
+    },
+    "extra_files": [
+        {
+            "contents": "export BCS_TAG={vars-embed:project_version}\n",
+            "dest_path": "{env:NEXUS_ROOT}/.bash/projects/bcs.tag.bash"
+        }
+    ]
+}

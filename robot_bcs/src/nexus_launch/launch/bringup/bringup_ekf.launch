@@ -1,0 +1,50 @@
+<launch>
+
+    <arg name="twod_mode" default="False"/>
+    <arg name="vo_terminal" default="True"/>
+    <arg name="vo_output" default="screen" if="$(arg vo_terminal)"/>
+    <arg name="vo_output" default="log" unless="$(arg vo_terminal)"/>
+    
+    <arg name="odom_only" default="False"/>
+    <arg name="gps_only" default="False"/>
+    <arg name="vo_only" default="False"/>
+
+    <arg name="fuse_vo_wo" default="False"/> 
+    <arg name="fuse_vo_wo_gps" default="True"/> 
+    <arg name="fuse_vo_gps" default="False"/> 
+
+    <arg name="launch_vo" default="False" if="$(eval not fuse_vo_wo and not fuse_vo_wo_gps and not fuse_vo_gps and not vo_only or gps_only or odom_only)"/>
+    <arg name="launch_vo" default="True" unless="$(eval not fuse_vo_wo and not fuse_vo_wo_gps and not fuse_vo_gps and not vo_only or gps_only or odom_only)"/>
+    
+    <group if="$(arg launch_vo)">
+        <include file="$(find nexus_launch)/launch/bringup/bringup_rtabmap_vo.launch"> 
+            <arg name="publish_tf" value="$(arg vo_only)"/>
+            <arg name="output" value="$(arg vo_output)"/>
+        </include>
+    </group>
+    
+    <group if="$(eval not vo_only and not odom_only)">
+        <group if="$(eval fuse_vo_wo and not fuse_vo_wo_gps and not fuse_vo_gps)">
+            <include file="$(find nexus_robot_localization)/launch/vo_wheel.launch">
+              <arg name="twod_mode" value="$(arg twod_mode)"/> 
+            </include>
+
+        </group>
+
+        <group if="$(eval not fuse_vo_wo and fuse_vo_wo_gps and not fuse_vo_gps)">
+            <include file="$(find nexus_robot_localization)/launch/vo_gps_wheel.launch">
+              <arg name="twod_mode" value="$(arg twod_mode)"/> 
+            </include>
+
+        </group>
+        
+        <group if="$(eval not fuse_vo_wo and not fuse_vo_wo_gps and fuse_vo_gps)">
+            <include file="$(find nexus_robot_localization)/launch/vo_gps.launch">
+              <arg name="twod_mode" value="$(arg twod_mode)"/>
+            </include>
+
+        </group>
+    
+    </group>
+
+</launch>

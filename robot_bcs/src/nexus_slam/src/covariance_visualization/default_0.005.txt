@@ -1,0 +1,1 @@
+default magninute with diagonal values at 0.005:  0.008660254037844387

@@ -1,0 +1,101 @@
+<launch>
+    <arg name="left" default="True"/>
+    <arg name="mid" default="True"/>
+    <arg name="right" default="True"/>
+
+    <arg name="read_from_bag_file" default="False"/>
+
+    <arg name="bag_file_path" default="/robot_record_v35-w3.0-r0.395_2024-03-16-16-20-16-filtered-slam-output.bag"/>
+    <arg name="output_path" default="/robot_record_v35-w3.0-r0.395_2024-03-16-16-20-16-filtered-crop-thin.bag"/>
+
+    <arg name="play_from_bag" default="False"/>
+    <arg name="plot" default="False"/>
+    <arg name="record" default="False"/>
+
+    <!--8inch 6inch-->
+    <arg name="thin_distance" default="0.2"/>
+    <arg name="inter_row_distance" default="0.1"/>
+    <arg name="minimum_distance" default="0.15"/>
+    
+    <arg name="image_mode" default="False"/>
+    
+    <group if="$(arg play_from_bag)">
+        <node name="rosbag_play" pkg="rosbag" type="play" args="$(arg bag_file_path)"/>
+    </group>
+
+    <group if="$(arg left)">
+        <include file="$(find nexus_controllers)/launch/thinning/thin-graph-node.launch">
+            <arg name="camera_name" value="left"/>
+            <arg name="thin_distance" value="$(arg thin_distance)"/>
+            <arg name="inter_row_distance" value="$(arg inter_row_distance)"/>
+            <arg name="minimum_distance" value="$(arg minimum_distance)"/>
+            
+            <arg name="bag_file_path" value="$(arg bag_file_path)"/>
+            <arg name="read_from_bag_file" value="$(arg read_from_bag_file)"/>
+            <arg name="image_mode" value="$(arg image_mode)"/>
+    
+        </include>
+
+    </group>
+    
+    <group if="$(arg mid)">
+        <include file="$(find nexus_controllers)/launch/thinning/thin-graph-node.launch">
+            <arg name="camera_name" value="mid"/>
+            <arg name="thin_distance" value="$(arg thin_distance)"/>
+            <arg name="inter_row_distance" value="$(arg inter_row_distance)"/>
+            <arg name="minimum_distance" value="$(arg minimum_distance)"/>
+
+            <arg name="bag_file_path" value="$(arg bag_file_path)"/>
+            <arg name="read_from_bag_file" value="$(arg read_from_bag_file)"/>
+            <arg name="image_mode" value="$(arg image_mode)"/>
+        </include>
+        
+    </group>
+    
+    <group if="$(arg right)">
+        <include file="$(find nexus_controllers)/launch/thinning/thin-graph-node.launch">
+            <arg name="camera_name" value="right"/>
+            <arg name="thin_distance" value="$(arg thin_distance)"/>
+            <arg name="inter_row_distance" value="$(arg inter_row_distance)"/>
+            <arg name="minimum_distance" value="$(arg minimum_distance)"/>
+
+            <arg name="bag_file_path" value="$(arg bag_file_path)"/>
+            <arg name="read_from_bag_file" value="$(arg read_from_bag_file)"/>
+            <arg name="image_mode" value="$(arg image_mode)"/>
+        </include>
+    
+    </group>
+
+    <group if="$(arg record)">
+
+        <node name="rosbag_record" pkg="rosbag" type="record" args="/nexus/landmarks/left/crop
+                                                                    /nexus/landmarks/mid/crop
+                                                                    /nexus/landmarks/right/crop
+                                                                    /nexus/target_crops/left
+                                                                    /nexus/target_crops/mid
+                                                                    /nexus/target_crops/right
+                                                                    /nexus/outofframe_landmarks/left/crop
+                                                                    /nexus/outofframe_landmarks/mid/crop
+                                                                    /nexus/outofframe_landmarks/right/crop
+                                                                    /nexus/left_overhead/thin_image/compressed
+                                                                    /nexus/mid_overhead/thin_image/compressed
+                                                                    /nexus/right_overhead/thin_image/compressed
+                                                                      -O $(arg output_path)"/>
+
+    </group>
+
+    <group if="$(arg plot)">
+
+        <include file="$(find nexus_controllers)/launch/thinning/plot-thin.launch">
+        </include>
+
+    </group>
+
+    <node ns="nexus" pkg="nexus_controllers" name="thinning_parameters" type="thinning-parameter-node.py" output="screen">
+        <param name="thin_distance" value="$(arg thin_distance)"/>
+        <param name="inter_row_distance" value="$(arg inter_row_distance)"/>
+        <param name="minimum_distance" value="$(arg minimum_distance)"/>
+    </node>
+
+
+</launch>

@@ -1,0 +1,12 @@
+.git/
+.vscode/
+.catkin_workspace/
+bitbucket-pipelines.yml
+docker-compose*
+.gitignore
+.dockerignore
+
+# Sonar
+.scanner*
+.sonar*
+sonar*

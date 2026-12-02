@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<launch>
+
+	<arg name="odom_topic" default="four_wheel/odom"/>
+	<arg name="velocity_topic" default="pause_server_cmd_vel"/>
+	<arg name="threshold" default="0.005"/>
+
+	<node ns="nexus" name="robot_pause_server" pkg="nexus_pause_control" type="robot_pause_server_node" output="screen">
+		<remap from="odom_topic" to="$(arg odom_topic)"/>
+		<remap from="velocity_topic" to="$(arg velocity_topic)"/>
+		<param name="threshold" value="$(arg threshold)"/>
+	</node>
+
+
+</launch>

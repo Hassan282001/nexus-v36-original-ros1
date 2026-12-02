@@ -1,0 +1,5 @@
+<launch>
+    <node name="grip_opt" type="nexus_gripper_optimization_node" pkg="nexus_gripper_optimization" output="screen"/>
+    <node name="caller" type="actioncaller.py" pkg="nexus_gripper_optimization" output="screen"/>
+
+</launch>

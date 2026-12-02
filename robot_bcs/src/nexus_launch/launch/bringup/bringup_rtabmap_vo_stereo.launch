@@ -1,0 +1,38 @@
+<launch>
+
+    <arg name="left_image" default="mid_overhead/infra1/image_rect_raw"/>
+    <arg name="left_camera_info" default="mid_overhead/infra1/camera_info"/>
+
+    <arg name="right_image" default="mid_overhead/infra2/image_rect_raw"/>
+    <arg name="right_camera_info" default="mid_overhead/infra2/camera_info"/>
+    <arg name="publish_tf" default="False"/>
+
+    <node ns="nexus" name="rtabmap_vo" pkg="rtabmap_odom" type="stereo_odometry" output="screen" clear_params="true">
+        <remap from="odom" to="rtabmap/odom"/>
+        <remap from="left/image_rect" to="$(arg left_image)"/>
+        <remap from="left/camera_info" to="$(arg left_camera_info)"/>
+        <param name="left/image_transport" value="compressed"/>
+        
+        <remap from="right/image_rect" to="$(arg right_image)"/>
+        <remap from="right/camera_info" to="$(arg right_camera_info)"/>
+        <param name="right/image_transport" value="compressed"/>
+        
+        <param name="frame_id" value="base_footprint"/>
+        <param name="odom_frame_id" value="odom"/>
+        <param name="queue_size" value="20"/>
+        <param name="approx_sync" value="False"/><!--?-->
+
+        <param name="publish_tf" value="$(arg publish_tf)"/>
+
+    </node>
+
+    <arg name="record" default="False"/>
+    <arg name="docker" default="True"/>
+    <group if="$(arg record)">
+        <include file="$(find nexus_record)/launch/record_rtab_output.launch">
+            <arg name="docker" value="$(arg docker)"/>
+        </include>
+    </group>
+
+</launch>
+

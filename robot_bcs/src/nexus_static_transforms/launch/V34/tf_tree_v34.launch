@@ -1,0 +1,104 @@
+<launch>
+
+    <arg name="bed_height" default="6"/>
+    <arg name="max_bed_height" default="9"/>
+    <arg name="is_manual_collecting" default="False"/>
+
+    <arg name="left_delta_no_gripper" default="false"/>
+    <arg name="mid_delta_no_gripper" default="false"/>
+    <arg name="right_delta_no_gripper" default="false"/>
+
+    <arg name="left_implement_length" default="0.2725"/>
+    <arg name="mid_implement_length" default="0.2725"/>
+    <arg name="right_implement_length" default="0.2725"/>
+
+    <node ns="nexus" name="transform_interpolator" pkg="nexus_static_transforms" type="transform_interpolator.py" output="screen">
+        
+        <param name="bed_height" value="$(arg bed_height)" />
+
+        <rosparam param="t-calibrate_base_footprint-left_delta_base_frame">
+            '0': {translation: {x: -0.1681154657713454, y: 0.6860888101499639, z: 0.6469760977993456}, rotation: {x: -5.987205824264115e-05, y: -0.0015196455167836983, z: 0.7095001687002359, w: 0.704703624020181}}
+            '3': {translation: {x: -0.17315558205155224, y: 0.6834093371084485, z: 0.7227108036236864}, rotation: {x: 0.00043258442781287537, y: -0.0019875916340883998, z: 0.7105318000617186, w: 0.703662151498333}}
+            '6': {translation: {x: -0.167885152292, y: 0.685922242457, z: 0.786470644467}, rotation: {x: 0.000332749099021, y: -0.00170326010209, z: 0.709289690999, w: 0.704914975316}}
+            '9': {translation: {x: -0.16752584857320685, y: 0.6867689613785891, z: 0.8728881498728006}, rotation: {x: -2.8502486633084224e-05, y: -0.0014301005592030611, z: 0.7089361782958089, w: 0.7052711883405784}}
+        </rosparam>
+
+        <rosparam param="t-calibrate_base_footprint-mid_delta_base_frame">
+            '0': {translation: {x: -0.7101291943642449, y: -0.0019521334073330232, z: 0.6477838907914901}, rotation: {x: 0.0012306394012191295, y: 0.0029959598022567136, z: 0.9999928196929875, w: -0.0019673113620948452}}
+            '3': {translation: {x: -0.713148673644284, y: -0.0062190587320039015, z: 0.7226049425885905}, rotation: {x: 0.0012430245521578402, y: 0.0023203164435805206, z: 0.999990636260287, w: -0.0034348818481883038}}
+            '6': {translation: {x: -0.710308222069, y: -0.00179639198325, z: 0.786880207221}, rotation: {x: 0.00138020819392, y: 0.00258801327705, z: 0.999994303152, w: -0.00167059174663}}
+            '9': {translation: {x: -0.7106397211110673, y: -0.00040370979855652855, z: 0.8738452120997173}, rotation: {x: 0.0013193032691000606, y: 0.003035339221631275, z: 0.9999938416072568, w: -0.0011674340470782159}}
+        </rosparam>
+
+        <rosparam param="t-calibrate_base_footprint-right_delta_base_frame">
+            '0': {translation: {x: -0.15914577497314353, y: -0.6869035377156694, z: 0.6503811521196565}, rotation: {x: -0.0011899920008145261, y: -0.003134825934181638, z: -0.7051925404103853, w: 0.709007925015615}}
+            '3': {translation: {x: -0.1601583148291187, y: -0.6895541447771438, z: 0.7242553096492905}, rotation: {x: -0.0007178746340415063, y: -0.0026460173660078313, z: -0.7041538231561606, w: 0.7100421653554608}}
+            '6': {translation: {x: -0.159732012153, y: -0.687077519493, z: 0.788754727736}, rotation: {x: 0.00100756593186, y: 0.00274127222227, z: 0.705404592471, w: -0.708798865094}}
+            '9': {translation: {x: -0.16075260887902088, y: -0.6862357017604477, z: 0.8764031559935807}, rotation: {x: -0.001282018506732263, y: -0.0031013496522014766, z: -0.7057593525511013, w: 0.708443698783138}}
+        </rosparam>
+
+        <rosparam param="t-calibrate_base_footprint-left_overhead_link">
+            '0': {translation: {x: 0.5713465937912635, y: 0.5942273849622338, z: 0.15489642502835707}, rotation: {x: 0.711328724343168, y: -0.0025459684753802356, z: -0.7028451172235799, w: -0.003702048597152348}}
+            '3': {translation: {x: 0.5665539538756162, y: 0.5943841943220062, z: 0.23048180230949494}, rotation: {x: 0.7113162911060309, y: -0.0010266125771475232, z: -0.7028642391351311, w: -0.003153001549317322}}
+            '6': {translation: {x: 0.571375050823, y: 0.594021602637, z: 0.294095088803}, rotation: {x: -0.71122129929, y: 0.00247200227923, z: 0.702951283946, w: 0.00420059990731}}
+            '9': {translation: {x: 0.5717034042968087, y: 0.5936845509190688, z: 0.3806885282200186}, rotation: {x: 0.7112660296096016, y: -0.0031439039885196238, z: -0.7029031319713074, w: -0.004235334228949019}}
+        </rosparam>
+
+        <rosparam param="t-calibrate_base_footprint-mid_overhead_link">
+            '0': {translation: {x: 0.569420314158891, y: -0.014551347731173059, z: 0.15346151135569783}, rotation: {x: 0.7102635561185319, y: -0.0015206048377206115, z: -0.7039337793882572, w: 0.0007764321919919923}}
+            '3': {translation: {x: 0.5664133966833569, y: -0.014395067032836328, z: 0.2282221345930587}, rotation: {x: 0.7102526344395431, y: -1.993958805934501e-06, z: -0.7039456174210214, w: 0.0013277731168908297}}
+            '6': {translation: {x: 0.569085837921, y: -0.0147545046641, z: 0.29216490894}, rotation: {x: -0.710158097735, y: 0.00144520887354, z: 0.704040702232, w: -0.000277836759357}}
+            '9': {translation: {x: 0.5688027278211681, y: -0.015090434080838877, z: 0.37930338396525043}, rotation: {x: 0.710201406750354, y: -0.0021173465894698757, z: -0.7039953267318145, w: 0.0002421425273154014}}
+        </rosparam>
+        
+        <rosparam param="t-calibrate_base_footprint-right_overhead_link">
+            '0': {translation: {x: 0.5733475474337639, y: -0.6235868112046442, z: 0.15677643258567908}, rotation: {x: -0.7028817077185969, y: 0.0025083970808943883, z: 0.7112988361833422, w: -0.00223126486474102}}
+            '3': {translation: {x: 0.5721272618076914, y: -0.6234203220075312, z: 0.230711749151769}, rotation: {x: -0.7028730965799003, y: 0.000995596295296438, z: 0.7113090662375285, w: -0.0027984246451326507}}
+            '6': {translation: {x: 0.572651402607, y: -0.623794696267, z: 0.294982601708}, rotation: {x: -0.702775447932, y: 0.00242758644959, z: 0.71140548995, w: -0.00173363106795}}
+            '9': {translation: {x: 0.571755964924024, y: -0.624131131839616, z: 0.38266708674911487}, rotation: {x: -0.7028180766714781, y: 0.0030994055156650575, z: 0.7113608688667835, w: -0.001690867927682293}}
+        </rosparam>
+
+    </node>
+
+    <group if="$(arg left_delta_no_gripper)">
+        <node pkg="tf2_ros" type="static_transform_publisher" name="delta_left_ee_to_gripper_broadcaster" args="0 0 -0.0425 0 0 0 1 left_delta_end_effector left_delta_gripper_frame" />
+    </group>
+    
+    <group unless="$(arg left_delta_no_gripper)">
+        <node pkg="tf2_ros" type="static_transform_publisher" name="delta_left_ee_to_gripper_broadcaster" args="0 0 $(arg left_implement_length) 0 0 0 1 left_delta_end_effector left_delta_gripper_frame" />
+    </group>
+
+    <group if="$(arg mid_delta_no_gripper)">
+        <node pkg="tf2_ros" type="static_transform_publisher" name="delta_mid_ee_to_gripper_broadcaster" args="0 0 -0.0425 0 0 0 1 mid_delta_end_effector mid_delta_gripper_frame" />
+    </group>
+    
+    <group unless="$(arg mid_delta_no_gripper)">
+        <node pkg="tf2_ros" type="static_transform_publisher" name="delta_mid_ee_to_gripper_broadcaster" args="0 0 $(arg mid_implement_length) 0 0 0 1 mid_delta_end_effector mid_delta_gripper_frame" />
+    </group>
+
+    <group if="$(arg right_delta_no_gripper)">
+        <node pkg="tf2_ros" type="static_transform_publisher" name="delta_right_ee_to_gripper_broadcaster" args="0 0 -0.0425 0 0 0 1 right_delta_end_effector right_delta_gripper_frame" />
+    </group>
+    
+    <group unless="$(arg right_delta_no_gripper)">
+        <node pkg="tf2_ros" type="static_transform_publisher" name="delta_right_ee_to_gripper_broadcaster" args="0 0 $(arg right_implement_length) 0 0 0 1 right_delta_end_effector right_delta_gripper_frame" />
+    </group>
+
+
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_gps_left" args="0.926849086655 0.674661734811 1.80585677566 -0.00999038606712 -0.00643422666038 0.999929393964 -6.12280165846e-17 calibrate_base_footprint gps_left "/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_gps_mid" args="-0.925007343819 -0.003680016562 1.92267071975 0.0246878579127 0.00561465748663 0.999679441268 -6.12127113961e-17 calibrate_base_footprint gps_mid "/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_gps_right" args="0.931302093523 -0.673863438162 1.8069228271 -0.00960125279259 0.0215335852744 0.999722021689 -6.1215318695e-17 calibrate_base_footprint gps_right "/>
+
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_calibrate_base_footprint" args="0 0 0.416910954 0 0 0 1 base_footprint calibrate_base_footprint"/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_front_footprint" args="1.3 0 0 0 0 0 1 base_footprint front_footprint"/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_back_footprint" args="-1.3 0 0 0 0 0 1 base_footprint back_footprint"/>
+
+    <arg name="frame_height_caller" default="True"/>
+    <group if="$(arg frame_height_caller)">
+        <include file="$(find nexus_frame_height)/launch/frame_height_caller.launch">
+            <arg name="bed_height" value="$(arg bed_height)"/>
+            <arg name="max_bed_height" value="$(arg max_bed_height)"/>
+            <arg name="is_manual_collecting" value="$(arg is_manual_collecting)"/>
+        </include>
+    </group>
+</launch>

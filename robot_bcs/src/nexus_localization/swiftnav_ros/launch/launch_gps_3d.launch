@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<launch>
+
+    <arg name="broadcast_transform" default="False"/>
+    <arg name="use_covariance_message" default="False"/>
+    <arg name="relative" default="False"/>
+    
+    <include file="$(find swiftnav_ros)/launch/three_antenna_cosolidate.launch">
+        <arg name="broadcast_transform" value="$(arg broadcast_transform)"/>
+        <arg name="use_covariance_message" value="$(arg use_covariance_message)"/>
+        <arg name="relative" value="$(arg relative)"/>
+    </include>
+
+
+</launch>

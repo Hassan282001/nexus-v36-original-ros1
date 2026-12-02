@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.0.0)
+
+set(SUPPORTED_DRIVERS "lincan;peak_linux;serial;socket;virtual;dummy")
+
+set(DRIVER "socket" CACHE STRING "The CAN driver to use. The following drivers are available: ${SUPPORTED_DRIVERS}.")
+
+set(BUILD_DRIVERS "" CACHE STRING "Semicolon-separated list of additional CAN drivers to build. The following drivers are available: ${SUPPORTED_DRIVERS}.")
+
+option(BUILD_ALL_DRIVERS "Build all available drivers." OFF)
+
+option(EXHAUSTIVE_DEBUGGING "Enable exhaustive debugging." ON)
+
+option(NO_ROS "Exclude anything depending on ROS" OFF)
+
+option(INSTALL_EXAMPLES "Install example programs when running make install" OFF)
+
+set(SDO_RESPONSE_TIMEOUT_MS "2000" CACHE STRING "Timeout in milliseconds when waiting for an SDO response.")
+
+set(CONSECUTIVE_SEND_PAUSE_MS "2" CACHE STRING "Pause between two consecutively sent CAN frames in milliseconds.")
+
+option(INSTALL_APPLICATIONS "Install applications when running make install" OFF)

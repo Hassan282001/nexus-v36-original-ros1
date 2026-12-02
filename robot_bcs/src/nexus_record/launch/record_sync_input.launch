@@ -1,0 +1,24 @@
+<launch>
+
+    <arg name="docker" default="True"/>
+    <arg name="output_location" default="/sync_input.bag" if="$(arg docker)"/>
+    <arg name="output_location" default="$(find nexus_record)/bags/sync_input.bag" unless="$(arg docker)"/>
+
+    <node name="sync_input_recorder" pkg="rosbag" type="record" args="/nexus/odometry/filtered 
+                                                                      /nexus/right_overhead/measurements
+                                                                      /nexus/right_overhead/resized/image_raw/compressed
+                                                                      /nexus/right_overhead/resized/camera_info
+                                                                      
+                                                                      /nexus/left_overhead/measurements
+                                                                      /nexus/left_overhead/resized/image_raw/compressed
+                                                                      /nexus/left_overhead/resized/camera_info
+                                                                      
+                                                                      /nexus/mid_overhead/measurements
+                                                                      /nexus/mid_overhead/resized/image_raw/compressed
+                                                                      /nexus/mid_overhead/resized/camera_info
+                                                                      
+                                                                      /tf
+                                                                      /tf_static
+
+                                                                      -O $(arg output_location)"/>
+</launch>

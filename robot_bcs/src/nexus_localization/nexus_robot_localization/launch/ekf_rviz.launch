@@ -1,0 +1,6 @@
+<launch>
+
+        <arg default="/home/jad/Documents/recordings/ekf_exp/ekf.rviz" name="rvizconfig"/>
+        <node name="rviz" pkg="rviz" required="true" type="rviz" args="-d $(arg rvizconfig)" />
+        
+</launch>

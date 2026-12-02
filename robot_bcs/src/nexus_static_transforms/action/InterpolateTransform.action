@@ -1,0 +1,9 @@
+# Define the goal
+float32 input_height
+---
+# Define the result
+bool success
+string message
+---
+# Define the feedback
+string status_message

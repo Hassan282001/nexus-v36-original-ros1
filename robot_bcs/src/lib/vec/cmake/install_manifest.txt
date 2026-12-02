@@ -1,0 +1,6 @@
+/usr/local/lib/libvec_types.so
+/usr/local/include/vec_types/vec.h
+/usr/local/lib/cmake/vec_types/vec_typesConfig.cmake
+/usr/local/lib/cmake/vec_types/vec_typesConfigVersion.cmake
+/usr/local/lib/cmake/vec_types/vec_typesTargets.cmake
+/usr/local/lib/cmake/vec_types/vec_typesTargets-noconfig.cmake

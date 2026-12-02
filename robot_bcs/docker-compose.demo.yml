@@ -1,0 +1,74 @@
+version: "3"
+
+services:
+  plc:
+    stdin_open: true 
+    tty: true
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'source /work/devel/setup.bash && roslaunch nexus_launch plc-v3-$ROBOT_NUMBER.launch --wait; bash'
+    network_mode: host
+
+  bcs:
+    stdin_open: true 
+    tty: true
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'source /work/devel/setup.bash && roslaunch nexus_launch bcs-v3-$ROBOT_NUMBER.launch base_controller:=True navigation:=False'
+    network_mode: host
+    restart: always
+    
+  rcs:
+    stdin_open: true 
+    tty: true
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'source /work/devel/setup.bash && roslaunch nexus_launch rcs-v3-$ROBOT_NUMBER.launch'
+    network_mode: host
+    restart: always
+
+  tf:
+    stdin_open: true 
+    tty: true
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'source /work/devel/setup.bash && roslaunch nexus_static_transforms tf_tree_v3$ROBOT_NUMBER.launch bed_height:=$BEDHEIGHT'
+    network_mode: host
+    restart: always
+    
+  extra:
+    stdin_open: true 
+    tty: true
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'sleep 5 && source /work/devel/setup.bash && rosrun nexus_state_machine auto-start.py'
+    network_mode: host
+    
+  teleop:
+    stdin_open: true 
+    tty: true
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'sleep 5 && source /work/devel/setup.bash && roslaunch nexus_teleop kb_teleop.launch'
+    network_mode: host
+    restart: always
+    
+  deltacontrol:
+    stdin_open: true 
+    tty: true
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'source /work/devel/setup.bash && roslaunch nexus_can trajectory_caller_loop_all_deltas.launch max_acc:=15 trigger_gripper:=True'
+    network_mode: host
+    restart: always

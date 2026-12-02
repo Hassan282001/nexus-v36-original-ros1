@@ -1,0 +1,41 @@
+<launch>
+    
+    <arg name="camera_name"/>
+    <arg name="thin_distance" default="0.2"/>
+    <arg name="inter_row_distance" default="0.1"/>
+    <arg name="minimum_distance" default="0.15"/>
+    
+    <arg name="landmark_topic_name" default="landmarks/$(arg camera_name)/crop"/>
+    <arg name="outofframe_topic_name" default="outofframe_landmarks/$(arg camera_name)/crop"/>
+
+    <arg name="bag_file_path" default="/robot_record_v35-w3.0-r0.395_2024-02-04-17-40-08-slam_output.bag"/>
+    <arg name="read_from_bag_file" default="False"/>
+    <arg name="image_mode" default="False"/>
+
+    <node ns="nexus" name="thin_node_$(arg camera_name)" pkg="nexus_controllers" type="thin_graph_analysis.py" output="screen">
+
+        <param name="image_mode" value="$(arg image_mode)"/>
+
+        <remap from="crop_thin_service" to="crop_thin_$(arg camera_name)"/>
+
+        <remap from="landmark_topic" to="landmarks/$(arg camera_name)/crop"/>        
+        <remap from="outofframe_topic" to="outofframe_landmarks/$(arg camera_name)/crop"/>        
+        
+        <remap from="image_topic" to="$(arg camera_name)_overhead/resized/image_raw/slam/crop/compressed"/>
+        <remap from="association_topic" to="association_landmarks/$(arg camera_name)/crop"/>
+        <remap from="republished_image_topic" to="$(arg camera_name)_overhead/thin_image/compressed"/>
+        
+        <remap from="filtered_object_points_topic" to="target_crops/$(arg camera_name)"/>
+        
+        <param name="thin_distance" value="$(arg thin_distance)"/>
+        <param name="inter_row_distance" value="$(arg inter_row_distance)"/>
+        <param name="minimum_distance" value="$(arg minimum_distance)"/>
+
+        <param name="landmark_topic_name" value="/nexus/$(arg landmark_topic_name)"/>
+        <param name="outofframe_topic_name" value="/nexus/$(arg outofframe_topic_name)"/>
+
+        <param name="bag_file_path" value="$(arg bag_file_path)"/>
+        <param name="read_from_bag_file" value="$(arg read_from_bag_file)"/>
+    </node>
+
+</launch>

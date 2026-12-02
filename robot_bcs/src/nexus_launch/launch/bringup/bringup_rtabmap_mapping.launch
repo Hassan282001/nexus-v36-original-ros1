@@ -1,0 +1,32 @@
+<launch>
+
+    <arg name="rgb_image" default="mid_overhead/color/image_raw"/>
+    <arg name="depth_image" default="mid_overhead/aligned_depth_to_color/image_raw"/>
+    <arg name="camera_info_topic" default="mid_overhead/color/camera_info"/>
+
+    <node ns="nexus" name="rtabmap" pkg="rtabmap_odom" type="rtabmap" output="screen" clear_params="true">
+        <remap from="odom" to="four_wheel/odom"/>
+        <remap from="depth/image" to="$(arg depth_image)"/>
+        <remap from="rgb/camera_info" to="$(arg camera_info_topic)"/>
+        <remap from="rgb/image" to="$(arg rgb_image)"/>
+
+        <param name="frame_id" value="base_footprint"/>
+        
+        <param name="queue_size" value="20"/>
+        <param name="approx_sync" value="True"/><!--?-->
+        <param name="odom_sensor_sync" value="False"/><!--?-->
+        <param name="map_filter_radius" value="0"/><!--?-->
+        <param name="map_filter_angle" value="0"/>
+        
+    </node>
+
+    <arg name="record" default="False"/>
+    <arg name="docker" default="True"/>
+    <group if="$(arg record)">
+        <include file="$(find nexus_record)/launch/record_rtab_output.launch">
+            <arg name="docker" value="$(arg docker)"/>
+        </include>
+
+    </group>
+
+</launch>

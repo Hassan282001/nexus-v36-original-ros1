@@ -1,0 +1,9 @@
+<launch>
+    <arg name="acceleration" value="30"/>
+    <node name="query_grid_filler" pkg="nexus_trajectory" type="query_grid_filler" output="screen">
+        <rosparam param="depth_list">["0.7", "0.75", "0.8", "0.85"]</rosparam>
+        <param name="file_path" value="$(find nexus_trajectory)/durations/5_30"/>
+        <rosparam command="load" file="$(find nexus_trajectory)/curve_parameters/5_$(arg acceleration).yaml" />
+    </node>
+
+</launch>

@@ -1,0 +1,7 @@
+<launch>
+    <node name="run_optimal_duration" pkg="nexus_trajectory" type="run_optimal_duration" output="screen">
+        <rosparam param="reference_z">["0.85"]</rosparam>
+        <param name="file_path" value="$(find nexus_trajectory)/algorithm_durations"/>
+    </node>
+
+</launch>

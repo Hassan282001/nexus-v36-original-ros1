@@ -1,0 +1,7 @@
+<launch>
+    <arg name="register"/>
+    <node ns="nexus" name="register_toggler_$(arg register)" pkg="nexus_state_machine" type="toggle_register" output="screen">
+        <param name="register" value="$(arg register)"/>
+    </node>
+
+</launch>

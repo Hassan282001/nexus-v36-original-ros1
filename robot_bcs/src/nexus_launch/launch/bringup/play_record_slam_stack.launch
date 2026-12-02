@@ -1,0 +1,72 @@
+<launch>
+    <arg name="left" default="True"/>
+    <arg name="mid" default="True"/>
+    <arg name="right" default="True"/>
+    
+    <arg name="confidence_count" default="5"/>
+
+    <include file="$(find nexus_launch)/launch/bringup/bringup_slam_stack.launch">
+        <arg name="ekf" value="False"/>
+        <arg name="mid" value="$(arg mid)"/>
+        <arg name="right" value="$(arg right)"/>
+        <arg name="left" value="$(arg left)"/>
+        <arg name="weed_slam" value="False"/>
+        <arg name="crop_slam" value="True"/>
+        
+        <arg name="test_mode" value="False"/>
+        <arg name="weed_assigner" value="False"/>
+        <arg name="detections_paused" value="False"/>
+        <arg name="image_mode" value="True"/>
+
+        <arg name="u_v_std_dev" value="40"/>
+        <arg name="depth_std_dev" value="0.3"/>
+        <arg name="confidence_count" value="$(arg confidence_count)"/>
+    </include>
+
+    <node name="rosbag_play" pkg="rosbag" type="play" args="/home/jad/Desktop/03-16-24/robot_record_v35-w3.0-r0.395_2024-03-16-16-20-16-filtered.bag"/>
+    <arg name="output_location" value="/home/jad/Desktop/03-16-24/robot_record_v35-w3.0-r0.395_2024-03-16-16-20-16-filtered-slam-output.bag"/>
+
+    <node name="rosbag_record" pkg="rosbag" type="record" args="
+                                                            /nexus/landmarks/mid/crop
+                                                            /nexus/landmarks/left/crop
+                                                            /nexus/landmarks/right/crop
+
+                                                            /nexus/association_landmarks/left/crop
+                                                            /nexus/outofframe_landmarks/left/crop
+
+                                                            /nexus/association_landmarks/mid/crop
+                                                            /nexus/outofframe_landmarks/mid/crop
+                                                            
+                                                            /nexus/association_landmarks/right/crop
+                                                            /nexus/outofframe_landmarks/right/crop
+                                                            
+                                                            /nexus/landmarks/mid/weed
+                                                            /nexus/landmarks/left/weed
+                                                            /nexus/landmarks/right/weed
+
+                                                            /nexus/association_landmarks/left/weed
+                                                            /nexus/outofframe_landmarks/left/weed
+
+                                                            /nexus/association_landmarks/mid/weed
+                                                            /nexus/outofframe_landmarks/mid/weed
+                                                            
+                                                            /nexus/association_landmarks/right/crop
+                                                            /nexus/outofframe_landmarks/right/weed
+                                                            
+
+                                                            /nexus/left_overhead/low_res/rgb8/compressed
+                                                            /nexus/mid_overhead/low_res/rgb8/compressed
+                                                            /nexus/right_overhead/low_res/rgb8/compressed
+
+                                                            /nexus/left_overhead/resized/image_raw/slam/crop/compressed
+                                                            /nexus/mid_overhead/resized/image_raw/slam/crop/compressed
+                                                            /nexus/right_overhead/resized/image_raw/slam/crop/compressed
+                                                            
+                                                            /tf_static
+                                                            /tf
+                                                            
+                                                            
+                                                           -O $(arg output_location)"/>
+
+    
+</launch>

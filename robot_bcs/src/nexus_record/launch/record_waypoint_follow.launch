@@ -1,0 +1,26 @@
+<launch>
+
+    <arg name="docker" default="True"/>
+    <arg name="output_location" default="/waypoint_follow.bag" if="$(arg docker)"/>
+    <arg name="output_location" default="$(find nexus_record)/bags/waypoint_follow.bag" unless="$(arg docker)"/>
+    
+    <node name="slam_input_recorder" pkg="rosbag" type="record" args="  
+                                                                        /nexus/waypoint_follow/cross_track_error
+                                                                        /nexus/waypoint_follow/robot_angle_path
+                                                                        /nexus/waypoint_follow/p_err_scaled
+                                                                        /nexus/waypoint_follow/d_err_scaled
+                                                                        /nexus/waypoint_follow/p_err
+                                                                        /nexus/waypoint_follow/d_err
+                                                                        /nexus/waypoint_follow/total_err
+
+                                                                        /nexus/gps_position
+                                                                        /nexus/gps_position/3d
+
+                                                                        /nexus/cmd_vel
+                                                                        /nexus/dashboardData
+
+                                                                        /tf
+                                                                        /tf_static 
+                                                                        -O 
+                                                                        $(arg output_location)"/>
+</launch>

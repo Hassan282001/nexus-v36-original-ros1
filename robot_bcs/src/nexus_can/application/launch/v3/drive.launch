@@ -1,0 +1,214 @@
+<launch>
+    <arg name="node_name" default="drive"/>
+
+    <arg name="loop_rate" default="20"/>
+    <arg name="exclusions" default="[]"/>
+    
+    <node ns="nexus" name="joint_state_publisher_node" pkg="nexus_can" type="nexus_joint_state_publisher.py" output="screen">
+        <rosparam param="exclusion_list" subst_value="true">$(arg exclusions)</rosparam>
+    </node>
+
+    
+    <arg name="node_type"        default="kacanopen_application_ros_frontend_node" />
+    <arg name="bed_height" default="3"/>
+
+    <arg name="height_min_limit" default="0"/>
+    <arg name="linak_offset_fr" default="0"/>
+    <arg name="linak_offset_fl" default="0"/>
+    <arg name="linak_offset_bl" default="0"/>
+    <arg name="linak_offset_br" default="0"/>
+    
+
+    <node ns="nexus" name="$(arg node_name)" type="kacanopen_application_ros_frontend_node" pkg="nexus_can" output="screen" >
+
+        <param name="loop_rate" value="$(arg loop_rate)"/>
+                
+        <param name="sevcon_eds_path" value="$(find nexus_can)/eds/SevconEDS.eds"/>
+        <param name="linak_eds_path" value="$(find nexus_can)/eds/LINAK.eds"/>
+
+        <rosparam param="exclusion_list" subst_value="true">$(arg exclusions)</rosparam>
+    
+        <remap from="sync_toggle" to="sync_toggle_bcs"/>
+        <remap from="initialize_motor_group" to="initialize_motor_group_bcs"/>
+        <remap from="kill_node_group" to="kill_node_group_bcs"/>
+        <remap from="halt_node_group" to="halt_node_group_bcs"/>
+        <remap from="kill_node" to="kill_node_bcs"/>
+        <remap from="disable_node_group" to="disable_node_group_bcs"/>
+        
+        <remap from="retreive_value" to="retreive_value_bcs"/>
+        <remap from="set_value" to="set_value_bcs"/>
+        <remap from="save_value" to="save_value_bcs"/>
+        
+        <param name="busname" value="canslow"/>       
+        <param name="baudrate" value="500K"/>
+ 
+        <param name="height_min_limit" value="$(arg height_min_limit)"/>
+
+        <rosparam param="profile_map">
+            "1": 3
+            "2": 3
+            "3": 3
+            "4": 3
+
+            "5": 0
+            "6": 0
+            "7": 0
+            "8": 0
+
+            "9": 0
+            "10": 0
+            "11": 0
+            "12": 0
+        </rosparam>
+
+        <rosparam param="gear_map">
+            "1": 144 
+            "2": 144
+            "3": 144
+            "4": 144
+        </rosparam>
+
+        <rosparam param="polarity_map">
+            "1": false
+            "2": true
+            "3": true
+            "4": false
+
+            "5": true
+            "6": false
+            "7": true
+            "8": false
+            
+            <!--does not matter for height actuators-->
+            "9": true
+            "10": true
+            "11": true
+            "12": true
+        </rosparam>
+
+
+        <rosparam param="linak_trajectory_map">
+            "fr_r": 5
+            "fl_r": 6
+            "bl_r": 7
+            "br_r": 8
+        </rosparam>
+        
+        <rosparam param="linak_frame_map">
+            "fr": 9
+            "fl": 10
+            "bl": 11
+            "br": 12
+        </rosparam>
+
+        <rosparam param="controller_map">
+            "1": "SEVCON"
+            "2": "SEVCON"
+            "3": "SEVCON"
+            "4": "SEVCON"
+
+            "5": "LINAK_STEERING"
+            "6": "LINAK_STEERING"
+            "7": "LINAK_STEERING"
+            "8": "LINAK_STEERING"
+            
+            "9": "LINAK_HEIGHT"
+            "10": "LINAK_HEIGHT"
+            "11": "LINAK_HEIGHT"
+            "12": "LINAK_HEIGHT"
+        </rosparam>
+
+        <rosparam param="line_contactor_map">
+            "1": false
+            "2": false
+            "3": false
+            "4": false
+        </rosparam>
+
+        <!-- right now, only used to cap command-->
+        <rosparam param="stroke_map">
+            "5": 300
+            "6": 300
+            "7": 300
+            "8": 300
+
+            "9": 350
+            "10": 350
+            "11": 350
+            "12": 350
+        </rosparam>
+
+        <rosparam param="linak_offset_map">
+            "bl_r": $(arg linak_offset_bl)
+            "br_r": $(arg linak_offset_br)
+            "fr_r": $(arg linak_offset_fr)
+            "fl_r": $(arg linak_offset_fl)
+        </rosparam>
+        
+        <rosparam param="node_to_wheel">
+            "1": "fr_v"
+            "2": "fl_v"
+            "3": "bl_v"
+            "4": "br_v"
+            "5": "fr_r"
+            "6": "fl_r"
+            "7": "bl_r"
+            "8": "br_r"
+        </rosparam>
+
+        <rosparam param="height_map">
+            "5": false
+            "6": false
+            "7": false
+            "8": false
+            "9": true
+            "10": true
+            "11": true
+            "12": true
+        </rosparam>
+
+        <rosparam param="height_options">[12, 9, 6, 3, 0]</rosparam>
+        <param name="bed_height" value="$(arg bed_height)"/>
+        
+        <rosparam param="linak_frame_home_map_12">
+            "9": 45.0
+            "10": 45.0
+            "11": 45.0
+            "12": 45.0 
+        </rosparam>
+        
+        <rosparam param="linak_frame_home_map_9"> 
+            "9": 120.0
+            "10": 120.0
+            "11": 120.0
+            "12": 120.0 
+        </rosparam>
+
+        <rosparam param="linak_frame_home_map_6">
+            "9": 209.0
+            "10": 209.0
+            "11": 209.0
+            "12": 209.0 
+        </rosparam>
+
+        <rosparam param="linak_frame_home_map_3">
+            "9": 273.0
+            "10": 273.0
+            "11": 273.0
+            "12": 273.0
+        </rosparam>
+
+        <rosparam param="linak_frame_home_map_0">
+            "9": 347.0
+            "10": 347.0
+            "11": 347.0
+            "12": 347.0
+        </rosparam>
+
+        <rosparam param="delta_frame_name_list">["left_delta_base_frame", "mid_delta_base_frame", "right_delta_base_frame"]</rosparam>
+        <rosparam param="delta_ee_name_list">["left_delta_end_effector", "mid_delta_end_effector", "right_delta_end_effector"]</rosparam>
+        
+    </node>
+
+</launch>
+

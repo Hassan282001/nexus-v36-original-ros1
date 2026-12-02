@@ -1,0 +1,53 @@
+<launch>
+    <arg name="docker" default="True"/>
+    <arg name="output_location" default="/trajectory_information.bag" if="$(arg docker)"/>
+    <arg name="output_location" default="$(find nexus_record)/bags/trajectory_information.bag" unless="$(arg docker)"/>
+    
+    <node name="trajectory_information_recorder" pkg="rosbag" type="record" args="
+        /nexus/mid_delta_base_frame_trajectory_action/goal
+        /nexus/mid_delta_base_frame_trajectory_action/result
+        /nexus/mid_delta_base_frame_trajectory_action/status
+        /nexus/mid_delta_delta_pose
+        /nexus/mid_delta_weed_attempted
+        /nexus/outofframe_landmarks/mid/crop
+        /nexus/outofframe_landmarks/mid/weed
+        /nexus/landmarks/mid/crop
+        /nexus/landmarks/mid/weed
+        /nexus/node_5_current
+        /nexus/node_6_current
+        /nexus/node_7_current
+        /nexus/node_8_current
+
+        /nexus/left_delta_base_frame_trajectory_action/goal
+        /nexus/left_delta_base_frame_trajectory_action/result
+        /nexus/left_delta_base_frame_trajectory_action/status
+        /nexus/left_delta_delta_pose
+        /nexus/left_delta_weed_attempted
+        /nexus/outofframe_landmarks/left/crop
+        /nexus/outofframe_landmarks/left/weed
+        /nexus/landmarks/left/crop
+        /nexus/landmarks/left/weed
+        /nexus/node_1_current
+        /nexus/node_2_current
+        /nexus/node_3_current
+        /nexus/node_4_current
+        
+        /nexus/right_delta_base_frame_trajectory_action/goal
+        /nexus/right_delta_base_frame_trajectory_action/result
+        /nexus/right_delta_base_frame_trajectory_action/status
+        /nexus/right_delta_delta_pose
+        /nexus/right_delta_weed_attempted
+        /nexus/outofframe_landmarks/right/crop
+        /nexus/outofframe_landmarks/right/weed
+        /nexus/landmarks/right/crop
+        /nexus/landmarks/right/weed
+        /nexus/node_9_current
+        /nexus/node_10_current
+        /nexus/node_11_current
+        /nexus/node_12_current
+
+        /tf 
+        /tf_static 
+        -O $(arg output_location)"/>
+    
+</launch>

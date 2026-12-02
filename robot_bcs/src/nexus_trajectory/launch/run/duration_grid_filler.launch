@@ -1,0 +1,12 @@
+<launch>
+    <arg name="folder_path" default="$(find nexus_trajectory)/durations2"/>
+
+    <arg name="node_name" default="node"/>
+
+    <node name="$(arg node_name)" pkg="nexus_trajectory" type="duration_grid_filler" output="screen">
+
+        <param name="folder_path" value="$(arg folder_path)"/>
+
+    </node>
+
+</launch>

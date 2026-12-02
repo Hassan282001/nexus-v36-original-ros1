@@ -1,0 +1,143 @@
+<?xml version="1.0"?>
+<launch>
+
+    <arg name="plant" />
+    <arg name="camera_name"/>
+    
+    <arg name="slam_node_name" value="$(arg camera_name)_slam_node_$(arg plant)"/>
+    <arg name="measurement_topic" value="sync_measurement/$(arg camera_name)/$(arg plant)"/>
+    <arg name="odometry_topic" value="odometry/sync/$(arg camera_name)"/>
+    <arg name="landmarks_topic" value="landmarks/$(arg camera_name)/$(arg plant)"/>
+    <arg name="association_landmarks_topic" value="association_landmarks/$(arg camera_name)/$(arg plant)"/>   
+    <arg name="outofframe_landmarks_topic" value="outofframe_landmarks/$(arg camera_name)/$(arg plant)"/>
+
+    <arg name="kd_radius_topic" value="kd_radius_viz/$(arg camera_name)/$(arg plant)"/>
+    <arg name="negative_information_box_topic" value="negative_information_viz/$(arg camera_name)/$(arg plant)"/>
+    <arg name="kd_box_topic" value="kd_box_viz/$(arg camera_name)/$(arg plant)"/>
+    <arg name="camera_info_topic" value="$(arg camera_name)_overhead/resized/camera_info"/> 
+    <arg name="image_repub_topic" value="$(arg camera_name)_overhead/resized/image_raw/slam/$(arg plant)"/>
+    <arg name="image_topic" value="$(arg camera_name)_overhead/resized/image_raw/sync/compressed"/>
+    <arg name="particle_poses_topic" value="particle_poses/$(arg camera_name)/$(arg plant)"/>
+    <arg name="reset_particle_filter_topic" value="reset_particle_filter/$(arg camera_name)/$(arg plant)"/>
+    <arg name="viz_data_assoc_topic" value="viz_data_association/$(arg camera_name)/$(arg plant)"/>
+    <arg name="state_viz_topic" value="state_viz/$(arg camera_name)/$(arg plant)"/>
+    <arg name="pf_odom_topic" value="pf_odom/$(arg camera_name)/$(arg plant)"/>
+    <arg name="confidence_count_array_topic" value="confidence_count_array/$(arg camera_name)/$(arg plant)"/>
+    
+    <arg name="use_rviz" default="false"/>
+    
+    <arg name="chi2quantile" default="0.05"/>
+    <arg name="ess_threshold" default="0.97"/>
+
+    <arg name="x_noise" default="0.005"/>
+    <arg name="y_noise" default="0.005"/>
+    <arg name="z_noise" default="0.005"/>
+    
+    <arg name="switch_predict_noise" default="False"/>
+    <arg name="inflated_visualization" default="False"/>
+    
+    <arg name="landmark_file_path" default="$(find nexus_slam)/landmarks.txt"/>    
+    <arg name="properties_file_path" default="$(find nexus_slam)/properties.txt"/>
+
+    <arg name="confidence_count" default="15"/>
+    <arg name="slam_type" default="fastslam1"/>
+    <arg name="image_mode" default="False"/>
+
+    <arg name="time_profiling" default="False"/>
+    <arg name="time_profiling_per_particle" default="False"/>
+
+    <arg name="debug_association" default="False"/>
+    <arg name="debug_initialization" default="False"/>
+    <arg name="debug_prediction" default="False"/>
+    <arg name="debug_covariance" default="False"/>
+    <arg name="debug_confidence" default="False"/>
+    
+    <arg name="allow_known_association_usage" default="False"/>
+    <arg name="twod_mode" default="False"/>
+    
+    <arg name="modulate_variance_from_measurement" default="False"/>
+    <arg name="u_v_std_dev" default="5"/>
+    <arg name="depth_std_dev" default="0.002"/>
+    <arg name="parallel_for" default="False"/>
+    <arg name="test_mode" default="False"/>
+    
+    <node ns="nexus" name="$(arg slam_node_name)" pkg="nexus_slam" type="slam_node" output="screen" clear_params="true">
+        <param name="twod_mode" value="$(arg twod_mode)"/>
+        <param name="image_mode" value="$(arg image_mode)"/>
+        <param name="camera_name" value="$(arg camera_name)"/>
+        <param name="camera_frame" value="$(arg camera_name)_overhead_color_optical_frame"/>
+        
+        <remap from="camera_info_topic" to="$(arg camera_info_topic)"/>
+        <remap from="image_topic/compressed" to="$(arg image_topic)"/>
+        
+        <remap from="image_repub_topic" to="$(arg image_repub_topic)"/>
+        
+        <remap from="measurement_topic" to="$(arg measurement_topic)"/>
+        <remap from="odometry_topic" to="$(arg odometry_topic)"/>
+        
+        <remap from="particle_poses_topic" to="$(arg particle_poses_topic)"/>
+        <remap from="reset_particle_filter_topic" to="$(arg reset_particle_filter_topic)"/>
+        <remap from="viz_data_assoc_topic" to="$(arg viz_data_assoc_topic)"/>
+        <remap from="state_viz_topic" to="$(arg state_viz_topic)"/>
+        <remap from="pf_odom_topic" to="$(arg pf_odom_topic)"/>
+        <remap from="landmarks_topic" to="$(arg landmarks_topic)"/>
+        <remap from="association_landmarks_topic" to="$(arg association_landmarks_topic)"/>
+        <remap from="outofframe_landmarks_topic" to="$(arg outofframe_landmarks_topic)"/>
+        <remap from="kd_radius_topic" to="$(arg kd_radius_topic)"/>
+        <remap from="negative_information_box_topic" to="$(arg negative_information_box_topic)"/>
+        <remap from="kd_box_topic" to="$(arg kd_box_topic)"/>
+        <remap from="confidence_count_array" to="$(arg confidence_count_array_topic)"/>
+
+        <param name="reference_frame_id" value="odom"/>
+        <param name="parent_frame_id" value="odom"/>
+        <param name="base_frame_id" value="base_footprint"/>
+
+        <param name="use_rviz" value="$(arg use_rviz)"/>
+
+        <param name="landmark_filter_radius" value="1.35"/>
+        <param name="confidence_count" value="$(arg confidence_count)"/>
+
+        <param name="use_kd_tree" value="True"/>
+        <param name="negative_information" value="True"/>
+        <!--
+        chi2quantile 0.5: chi2thres 2.3815
+        chi2quantile 0.9: chi2thres 6.21392
+
+        the smaller chi2thres, the tighter our acceptance is.
+        -->
+        <param name="chi2quantile" value="$(arg chi2quantile)"/>
+        <param name="ess_threshold" value="$(arg ess_threshold)"/>
+
+        <param name="x_noise" value="$(arg x_noise)"/>
+        <param name="y_noise" value="$(arg y_noise)"/>
+        <param name="z_noise" value="$(arg z_noise)"/>
+
+        <param name="landmark_file_path" value="$(arg landmark_file_path)"/>
+        <param name="properties_file_path" value="$(arg properties_file_path)"/>
+        
+        <param name="inflated_visualization" value="$(arg inflated_visualization)"/>
+        <param name="switch_predict_noise" value="$(arg switch_predict_noise)"/>
+
+        <param name="slam_type" value="$(arg slam_type)"/>
+
+        <param name="time_profiling" value="$(arg time_profiling)"/>
+        <param name="debug_association" value="$(arg debug_association)"/>
+        <param name="debug_initialization" value="$(arg debug_initialization)"/>
+        <param name="debug_prediction" value="$(arg debug_prediction)"/>
+        <param name="debug_covariance" value="$(arg debug_covariance)"/>
+        <param name="debug_confidence" value="$(arg debug_confidence)"/>
+
+        <param name="time_profiling_per_particle" value="$(arg time_profiling_per_particle)"/>
+
+        <param name="allow_known_association_usage" value="$(arg allow_known_association_usage)"/>
+
+        <param name="modulate_variance_from_measurement" value="$(arg modulate_variance_from_measurement)"/>
+        <param name="u_v_std_dev" value="$(arg u_v_std_dev)"/>
+        <param name="depth_std_dev" value="$(arg depth_std_dev)"/>
+        
+        <param name="parallel_for" value="$(arg parallel_for)"/>
+        <param name="test_mode" value="$(arg test_mode)"/>
+    </node>
+
+
+</launch>

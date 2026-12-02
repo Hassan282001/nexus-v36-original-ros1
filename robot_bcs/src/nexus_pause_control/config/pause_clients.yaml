@@ -1,0 +1,13 @@
+nexus:
+  pause_clients:
+    - autonav
+    - plc
+    - gps_left
+    - gps_right
+    - gps_mid
+    - left_delta
+    - mid_delta
+    - right_delta
+    - diagnostics
+    - lidar_front
+    - lidar_back

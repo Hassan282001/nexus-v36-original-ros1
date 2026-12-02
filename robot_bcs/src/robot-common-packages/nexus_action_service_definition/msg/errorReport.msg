@@ -1,0 +1,3 @@
+std_msgs/String technical_error
+std_msgs/String summary_error
+std_msgs/String recommended_action

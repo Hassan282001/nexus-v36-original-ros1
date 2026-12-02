@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="select_multi" default="true"/>
+  <arg name="cmd_vel" default="cmd_inphase"/>
+
+	<node ns="nexus" pkg="nexus_teleop" type="teleop_twist_keyboard_inphase.py" name="teleop_kb" output="screen">
+		<remap from="cmd_vel" to="$(arg cmd_vel)"/>
+		<param name="speed" value="0.05"/>
+		<param name="spin_speed" value="0.05"/>
+    <param name="key_timeout" value="0.5"/>
+	</node>
+
+  <!--
+    <include file="$(find multiplex)/launch/velocity_publisher.launch"/>
+  -->
+
+</launch>

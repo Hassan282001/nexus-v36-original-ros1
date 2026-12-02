@@ -1,0 +1,4 @@
+#!/bin/bash
+
+source /work/devel/setup.bash
+roslaunch nexus_teleop kb_teleop.launch

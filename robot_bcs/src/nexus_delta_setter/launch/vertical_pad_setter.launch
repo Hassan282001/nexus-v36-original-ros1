@@ -1,0 +1,12 @@
+<launch>
+    <node ns="nexus" name="vertical_pad_setter" type="vertical_pad_setter_node" pkg="nexus_delta_setter" output="screen">
+        <param name="vertical_pad_mid" value="0.01"/>
+        <param name="vertical_pad_left" value="-0.01"/>
+        <param name="vertical_pad_right" value="0.02"/>
+    </node>
+
+    <node ns="nexus" name="vertical_pad_caller_mid" type="vertical_pad_caller_node" pkg="nexus_delta_setter" output="screen">
+        <param name="vertical_pad_key" value="mid"/>
+    </node>
+
+</launch>

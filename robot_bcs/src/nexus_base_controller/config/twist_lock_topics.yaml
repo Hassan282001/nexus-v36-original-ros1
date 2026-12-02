@@ -1,0 +1,13 @@
+locks:
+# timeout: Use time-out in locks if you always have a stream of bool msgs following through the system
+# priority: Should be same/higher than the twist msg it tries to lock. Keep it same to avoid the confusion
+-
+  name    : nexus_waypoint_follow_lock
+  topic   : waypoint_follow_lock
+  timeout : 0.0
+  priority: 90
+-
+  name    : keyboard_lock
+  topic   : key_lock
+  timeout : 0.0
+  priority: 100

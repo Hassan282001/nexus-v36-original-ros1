@@ -1,0 +1,96 @@
+version: "3"
+
+services:
+  plc:
+    stdin_open: true 
+    tty: true
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'source /work/devel/setup.bash && roslaunch nexus_launch plc.launch auto_start:=True using_amc:=False; bash'
+    pid : host
+    entrypoint: [./bin/is_ros_active]
+    network_mode: host
+
+  bcs:
+    stdin_open: true 
+    tty: true
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'source /work/devel/setup.bash && roslaunch nexus_launch bcs-v3-$ROBOT_NUMBER.launch base_controller:=True navigation:=False'
+    entrypoint: [./bin/plc_service_checker]
+    network_mode: host
+    restart: always
+    
+  gps_driver:
+    stdin_open: true
+    tty: true
+    environment:
+      - "ROS_MASTER_URI=http://85.85.85.10:11311"
+      - "ROS_IP=85.85.85.10"
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'source /work/devel/setup.bash && roslaunch swiftnav_ros launch_gps_drivers.launch'
+    network_mode: host
+    entrypoint: [./bin/plc_service_checker]
+    restart: always
+
+  tf:
+    stdin_open: true
+    tty: true
+    environment:
+      - "ROS_MASTER_URI=http://85.85.85.10:11311"
+      - "ROS_IP=85.85.85.10"
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'source /work/devel/setup.bash && roslaunch nexus_static_transforms tf_tree_v3$ROBOT_NUMBER.launch'
+    network_mode: host
+    entrypoint: [./bin/plc_service_checker]
+    restart: always
+    
+  extra:
+    stdin_open: true 
+    tty: true
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'sleep 5 && source /work/devel/setup.bash && rosrun nexus_state_machine auto-start.py'
+    entrypoint: [./bin/plc_service_checker]
+    network_mode: host
+  
+  ros-bridge:
+    stdin_open: true 
+    tty: true
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'sleep 5 && source /work/devel/setup.bash && roslaunch rosbridge_server rosbridge_websocket.launch'
+    entrypoint: [./bin/plc_service_checker]
+    network_mode: host
+    restart: always
+
+  control:
+    stdin_open: true 
+    tty: true
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'sleep 5 && source /work/devel/setup.bash && roslaunch nexus_teleop teleop.launch'
+    entrypoint: [./bin/plc_service_checker]
+    network_mode: host
+    restart: always
+    
+  autostop:
+    stdin_open: true 
+    tty: true
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - KEY=$PORTAINER_API_KEY
+    image: registry.digitalocean.com/nexus-robotics/robot/bcs:$TAG
+    command: bash -c 'source /work/devel/setup.bash && python src/nexus_utility/src/auto_timeout.py $STACK'
+    entrypoint: [./bin/plc_service_checker]
+    network_mode: host
+    restart: always

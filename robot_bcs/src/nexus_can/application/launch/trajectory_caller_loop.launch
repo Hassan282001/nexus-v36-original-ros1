@@ -1,0 +1,97 @@
+<launch>
+
+    <arg name="max_vel" default="5"/>
+    <arg name="max_acc" default="35"/>
+    <arg name="constant_time" default="False"/>
+    <arg name="time" default="2.0"/>
+
+    <arg name="resolution" default="8"/>
+    <arg name="twist_resolution" default="4"/>
+    <arg name="go_up_resolution" default="4"/>
+
+    <arg name="delta_name" default="mid"/>
+    <arg name="parabolic_offset" default="0.075"/>
+    <arg name="gripper_pad" default="0.75"/>
+    <arg name="gripper_target" default="0.0"/>
+    <arg name="exhaustive_debug" default="false"/>
+    <arg name="dry_run" default="false"/>
+    <arg name="profile" default="spline_twist_up"/>
+    <arg name="sequence" default="move"/>
+    <arg name="user_input" default="False"/>
+    <arg name="twist_x" default="0.05"/>
+    <arg name="twist_y" default="0.0"/>
+    <arg name="wait_time_thread_pad" default="0.05"/>
+    <arg name="max_gripper_acceleration" default="350"/>
+    <arg name="depth" default="-0.75"/>
+    <arg name="record_differences_and_error" default="False"/>
+    <arg name="differences_folder" default="$(find nexus_can)/application/differences"/>
+    <arg name="close_gripper" default="False"/>
+    <arg name="provided_points" default="False"/>
+    <arg name="sleep_between" default="False"/>
+    <arg name="total_moves" default="100"/>
+    <arg name="stop_at_total" default="False"/>
+    <arg name="go_up_height_x" default="0.0"/>
+    <arg name="go_up_height_y" default="0.0"/>
+    <arg name="go_up_height_z" default="0.1"/>
+
+    <arg name="time_gripper_offset" default="0.1"/>
+    <arg name="trigger_gripper" default="True"/>
+    <arg name="open_gripper" default="True"/>
+    <arg name="time_open_gripper_offset_percentage" default="0.8"/>
+    <arg name="final_duration" default="True"/>
+    <arg name="use_blow" default="False"/>
+    <arg name="time_blow_offset" default="0.0"/>
+    <arg name="projection_time" default="0.03"/>
+    <arg name="blow_time" default="0.15"/>
+    <arg name="add_to_spline_resolution" default="0"/>
+    
+    <node ns="nexus" name="kacanopen_application_single_delta_caller_loop_$(arg delta_name)" type="kacanopen_application_single_delta_caller_loop" pkg="nexus_can" output="screen">
+        
+        <rosparam command="load" file="$(find nexus_can)/application/points/points.yaml" />
+        <param name="provided_points" value="$(arg provided_points)"/>
+        <param name="max_vel" value="$(arg max_vel)"/>
+        <param name="max_acc" value="$(arg max_acc)"/>
+        <param name="constant_time" value="$(arg constant_time)"/>
+        <param name="time" value="$(arg time)"/>
+        <param name="depth" value="$(arg depth)"/>
+        <param name="resolution" value="$(arg resolution)"/>
+        <param name="twist_resolution" value="$(arg twist_resolution)"/>
+        <param name="go_up_resolution" value="$(arg go_up_resolution)"/>
+        <param name="delta_name" value="$(arg delta_name)"/>
+        <param name="parabolic_offset" value="$(arg parabolic_offset)"/>
+        <param name="gripper_pad" value="$(arg gripper_pad)"/>
+        <param name="gripper_target" value="$(arg gripper_target)"/>
+        <param name="projection_time" value="$(arg projection_time)"/>
+        <param name="exhaustive_debug" value="$(arg exhaustive_debug)"/>
+        <param name="dry_run" value="$(arg dry_run)"/>
+        <param name="profile" value="$(arg profile)"/>
+        <param name="user_input" value="$(arg user_input)"/>
+        <param name="sequence" value="$(arg sequence)"/>
+        <param name="twist_x" value="$(arg twist_x)"/>
+        <param name="twist_y" value="$(arg twist_y)"/>
+        <param name="wait_time_thread_pad" value="$(arg wait_time_thread_pad)"/>
+        <param name="max_gripper_acceleration" value="$(arg max_gripper_acceleration)"/>
+        <remap from="delta_topic" to="$(arg delta_name)_delta_delta_pose"/>
+        <remap from="gripper_action" to="$(arg delta_name)_gripper_action" />
+        <param name="close_gripper" value="$(arg close_gripper)"/>
+        <param name="record_differences_and_error" value="$(arg record_differences_and_error)"/>
+        <param name="differences_folder" value="$(arg differences_folder)"/>
+        <param name="sleep_between" value="$(arg sleep_between)"/>
+        <param name="total_moves" value="$(arg total_moves)"/>
+        <param name="stop_at_total" value="$(arg stop_at_total)"/>
+        <param name="go_up_height_x" value="$(arg go_up_height_x)"/>        
+        <param name="go_up_height_y" value="$(arg go_up_height_y)"/>        
+        <param name="go_up_height_z" value="$(arg go_up_height_z)"/>        
+        <param name="time_gripper_offset" value="$(arg time_gripper_offset)"/>
+        <param name="trigger_gripper" value="$(arg trigger_gripper)"/>
+        <param name="open_gripper" value="$(arg open_gripper)"/>
+        <param name="time_open_gripper_offset_percentage" value="$(arg time_open_gripper_offset_percentage)"/>
+        <param name="final_duration" value="$(arg final_duration)"/>
+        <param name="use_blow" value="$(arg use_blow)"/>
+        <param name="time_blow_offset" value="$(arg time_blow_offset)"/>
+        <param name="blow_time" value="$(arg blow_time)"/>
+        <param name="add_to_spline_resolution" value="$(arg add_to_spline_resolution)"/>
+    </node>
+
+</launch>
+

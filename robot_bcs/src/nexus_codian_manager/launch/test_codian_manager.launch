@@ -1,0 +1,18 @@
+<launch>
+
+    <rosparam param="codian_wall_map">
+        "delta1": 0.9015
+        "delta2": 0.9015
+        "delta3": 0.410
+        "delta5": 0.05
+        "left_delta_base_frame": 0.82539986757
+        "right_delta_base_frame": -0.82539986757
+    </rosparam>
+
+    <include file="$(find nexus_static_transforms)/launch/tf_tree.launch">
+        <arg name="V32" value="True"/>
+    </include>
+
+    <node name="test_codian_manager" pkg="nexus_codian_manager" type="test_codian_manager" output="screen"/>
+
+</launch>

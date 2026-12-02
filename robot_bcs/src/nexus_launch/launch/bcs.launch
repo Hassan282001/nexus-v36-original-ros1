@@ -1,0 +1,21 @@
+<launch>
+
+    <arg name="disable_pause" default="False"/>
+    <arg name="base_controller" default="True"/>
+    <arg name="wheel_increments" default="0"/>
+    <arg name="base_broadcast_transform" default="False"/>
+    <arg name="limit_acceleration" default="True"/>
+
+    <arg name="robot_pause_odom_topic" default="four_wheel/odom"/>
+    <group if="$(arg base_controller)">
+    <include file="$(find nexus_base_controller)/launch/base_controller.launch">
+            <arg name="disable_pause" value="$(arg disable_pause)"/>
+            <arg name="wheel_increments" value="$(arg wheel_increments)"/>
+            <arg name="broadcast_transform" value="$(arg base_broadcast_transform)"/>
+            <arg name="limit_acceleration" value="$(arg limit_acceleration)"/>
+            
+            <arg name="robot_pause_odom_topic" value="$(arg robot_pause_odom_topic)"/>
+        </include>    
+    </group>
+
+</launch>

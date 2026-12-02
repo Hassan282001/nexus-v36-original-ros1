@@ -1,0 +1,13 @@
+#!/bin/bash
+
+set -e
+
+if pgrep 'rosmaster' &>/dev/null; then
+        echo 'There is already a rosmaster active'
+        exit 1
+else
+    echo 'There is no rosmaster active'
+    echo 'Starting PLC...'
+fi
+
+exec "$@"

@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<launch>
+	
+	<arg name="node_name" />
+
+	<arg name="queue_size" default="50"/>
+	<arg name="age_penalty" default="1.0"/>
+	<arg name="max_interval_duration" default="5.0"/>
+	
+	<arg name="measurement_topic"  />
+	<arg name="image_topic"	 />
+	<arg name="image_repub_topic" />	
+	<arg name="sync_measurement_weed_topic" />
+	<arg name="sync_measurement_crop_topic" />
+	<arg name="odom_repub_topic" />
+	<arg name="pause_detections_service" />
+
+    <arg name="odom_only" default="False"/>
+    <arg name="gps_only" default="False"/>
+    <arg name="vo_only" default="False"/>
+    <arg name="gps_av_only" default="False"/>
+    
+    <arg name="odom_topic" value="odometry/filtered" unless="$(eval odom_only or gps_only or vo_only or gps_av_only)"/>
+    <arg name="odom_topic" value="four_wheel/odom" if="$(arg odom_only)"/>
+    <arg name="odom_topic" value="gps_position" if="$(arg gps_only)"/>
+    <arg name="odom_topic" value="rtabmap/odom" if="$(arg vo_only)"/>
+    <arg name="odom_topic" value="gps_position_av" if="$(arg gps_av_only)"/>
+    
+	<arg name="image_mode" default="False"/>
+	<arg name="paused" default="True"/>
+	
+	<arg name="debug" default="False"/>
+
+	<arg name="velocity_projection" default="False"/>
+	<arg name="velocity_project_setting" default="v_full"/>
+
+	<arg name="check_time" default="False"/>
+	<arg name="exact_time" default="False"/>
+
+	<arg name="camera_name"/>
+
+	<node ns="nexus" name="$(arg node_name)" pkg="nexus_utility" type="detections_sync_node" output="screen">
+
+		<remap from="pause_detections" to="$(arg pause_detections_service)"/>
+		<remap from="sync_measurement_weed" to="$(arg sync_measurement_weed_topic)"/>
+		<remap from="sync_measurement_crop" to="$(arg sync_measurement_crop_topic)"/>
+
+		<remap from="measurement_topic" to="$(arg measurement_topic)"/>
+		<remap from="image_topic/compressed" to="$(arg image_topic)"/>
+		<remap from="image_repub_topic" to="$(arg image_repub_topic)"/>
+		
+		<remap from="odom_topic" to="$(arg odom_topic)"/>
+		<remap from="odom_repub_topic" to="$(arg odom_repub_topic)"/>
+
+    	<remap from="camera_info_topic" to="$(arg camera_name)/resized/camera_info"/> 
+		
+		<param name="velocity_projection" value="$(arg velocity_projection)"/>
+		<param name="velocity_project_setting" value="$(arg velocity_project_setting)"/>
+
+		<param name="image_mode" value="$(arg image_mode)"/>
+		
+        <param name="queue_size" value="$(arg queue_size)"/>
+		<param name="age_penalty" value="$(arg age_penalty)"/>
+		<param name="max_interval_duration" value="$(arg max_interval_duration)"/>
+		<param name="paused" value="$(arg paused)"/>
+		<param name="debug" value="$(arg debug)"/>
+        <param name="exact_time" value="$(arg exact_time)"/>
+		<param name="check_time" value="$(arg check_time)"/>
+		
+		<param name="camera_frame" value="$(arg camera_name)_color_optical_frame" />
+		<param name="base_frame" value="base_footprint"/>
+	
+
+	</node>
+	
+</launch>

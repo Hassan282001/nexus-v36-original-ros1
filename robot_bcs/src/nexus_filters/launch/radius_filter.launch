@@ -1,0 +1,25 @@
+<launch>
+    <arg name="camera_name" />
+
+    <arg name="crop_topic" default="landmarks/$(arg camera_name)/crop"/>
+    <arg name="weed_topic" default="landmarks/$(arg camera_name)/weed"/>
+    
+    <arg name="weed_radius_filter_topic" default="landmarks/$(arg camera_name)/weed/radius_filtered"/>
+    
+    <arg name="radius" default="0.1"/>
+    <arg name="filter_close_to_crop" default="False"/>
+    <arg name="enable_on_start" default="False"/>
+    
+    <node ns="nexus" name="radius_filter_$(arg camera_name)" pkg="nexus_filters" type="radius_filter_node" output="screen">
+
+        <remap from="weed_topic" to="$(arg weed_topic)"/>
+        <remap from="crop_topic" to="$(arg crop_topic)"/>
+        <remap from="weed_radius_filter_topic" to="$(arg weed_radius_filter_topic)"/>
+        
+        <param name="radius" value="$(arg radius)"/>
+        <param name="filter_close_to_crop" value="$(arg filter_close_to_crop)"/>
+        <param name="enable_on_start" value="$(arg enable_on_start)"/>
+        
+    </node>
+    
+</launch>

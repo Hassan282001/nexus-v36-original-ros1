@@ -1,0 +1,11 @@
+
+<launch>
+
+    <node name="distance_to_file" pkg="nexus_trajectory" type="distance_to_file" output="screen">
+        <rosparam param="depth_list">["0.7", "0.75", "0.8", "0.85"]</rosparam>
+        <param name="file_path" value="$(find nexus_trajectory)/durations/5_30"/>
+        <param name="distance_file_path" value="$(find nexus_trajectory)/distances/5_30"/>
+    
+    </node>
+
+</launch>

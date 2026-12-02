@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<launch>
+    <arg name="using_delta_mid" default="True"/>
+    <arg name="using_delta_left" default="True"/>
+    <arg name="using_delta_right" default="True"/>
+	<arg name="pause_enable" default="True"/>
+
+    <arg name="exclusions" default="[]"/>
+
+    <rosparam file="$(find nexus_diagnostic)/config/topics.yaml" command="load"/>
+
+	<node ns="nexus" pkg="nexus_diagnostic" type="diagnostic.py" name="diagnostic" output="screen" >
+		<param name="using_delta_mid" value="$(arg using_delta_mid)"/>
+		<param name="using_delta_left" value="$(arg using_delta_left)"/>
+		<param name="using_delta_right" value="$(arg using_delta_right)"/>
+		
+		<param name="pause_enable" value="$(arg pause_enable)"/>
+	
+		<rosparam param="exclusion_list" subst_value="true">$(arg exclusions)</rosparam>
+    
+	</node>
+
+</launch>

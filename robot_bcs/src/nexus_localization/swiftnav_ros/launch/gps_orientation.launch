@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<launch>
+
+	<node ns="nexus" pkg="swiftnav_ros" type="swiftnav_ros_orientation_node" name="swiftnav_orientation_node" output="screen">
+	  <param name="port" value="/tmp/virtualcom1"/>
+    </node>
+
+	
+</launch>

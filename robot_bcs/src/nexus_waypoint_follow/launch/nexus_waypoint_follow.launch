@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+
+<launch>
+	<arg name="odom_topic" default="/base_pose_ground_truth"/>
+	<arg name="odom_topic_front" default="/gps_position/3d/front"/>
+	<arg name="odom_topic_back" default="/gps_position/3d/back"/>
+	<arg name="world_frame" default="map"/>
+	<arg name="test_unit" default="False"/>
+	
+	<arg name="p" default="2.0"/>
+	<arg name="i" default="0.025"/>
+	<arg name="d" default="2.0"/>
+	<arg name="p_ang" default="0.15"/>
+	<arg name="i_ang" default="0.0"/>
+	<arg name="d_ang" default="0.08"/>
+
+	<arg name="wheel_increment" default="0"/>
+	<arg name="ninety_inch_width" default="1.14138470412"/>
+	<arg name="m_per_increment" default="0.036688"/>
+	<arg name="wheel_to_center" default="$(eval ninety_inch_width - wheel_increment*m_per_increment)"/>
+	<arg name="enter_goal_threshold" default="0.03"/>
+	<arg name="exit_goal_threshold" default="0.03"/>
+	<arg name="angular_goal_threshold" default="0.03"/>
+	
+	<arg name="path_tolerance" default="0.15"/>
+	<arg name="orientation_tolerance" default="0.15"/>
+	<arg name="enable_zone_check" default="false"/>
+	<arg name="enable_path_tolerance" default="false"/>
+	
+	<arg name="linear_speed" default="0.05"/>
+	<arg name="linear_speed_over_croprow" default="0.05"/>
+
+	<arg name="use_gui" default="false"/>
+	
+	<node ns="nexus" name="pathmanager" pkg="nexus_waypoint_follow" type="nexus_waypoint_follow_node" output="screen">
+		<remap from="odom_topic" to="$(arg odom_topic)"/>
+		<remap from="odom_topic_front" to="$(arg odom_topic_front)"/>
+		<remap from="odom_topic_back" to="$(arg odom_topic_back)"/>
+		<param name="world_frame" value="$(arg world_frame)"/>
+		<param name="test_unit" value="$(arg test_unit)"/>
+
+		<param name="p" value="$(arg p)"/>
+		<param name="i" value="$(arg i)"/>
+		<param name="d" value="$(arg d)"/>
+		
+		<param name="p_ang" value="$(arg p_ang)"/>
+		<param name="i_ang" value="$(arg i_ang)"/>
+		<param name="d_ang" value="$(arg d_ang)"/>
+
+		<param name="wheel_to_center" value="{arg wheel_to_center}"/>
+		
+		<param name="enter_goal_threshold" value="$(arg enter_goal_threshold)"/>
+		<param name="exit_goal_threshold" value="$(arg exit_goal_threshold)"/>
+		<param name="angular_goal_threshold" value="$(arg angular_goal_threshold)"/>
+		
+		<param name="path_tolerance" value="$(arg path_tolerance)"/>
+		<param name="orientation_tolerance" value="$(arg orientation_tolerance)"/>
+		<param name="enable_zone_check" value="$(arg enable_zone_check)"/>
+		<param name="enable_path_tolerance" value="$(arg enable_path_tolerance)"/>
+		
+		<param name="linear_speed" value="$(arg linear_speed)"/>
+		<param name="linear_speed_over_croprow" value="$(arg linear_speed_over_croprow)"/>
+		
+	</node>
+	<group if="$(arg use_gui)">
+		<node ns="nexus" name="waypoint_follow_gui_client" pkg="nexus_waypoint_follow" type="nexus_navigation_client_node" output="screen">
+			<param name="world_frame" value="$(arg world_frame)"/>
+			<param name="test_unit" value="$(arg test_unit)"/>
+			<remap from="/nexus/odom_topic" to="$(arg odom_topic)"/>
+		</node>
+	</group>
+	<group unless="$(arg use_gui)">
+		<node ns="nexus" name="waypoint_follow_client" pkg="nexus_waypoint_follow" type="nexus_navigation_web_client_node" output="screen">
+			<remap from="/nexus/odom_topic" to="$(arg odom_topic)"/>
+		</node>
+	</group>
+
+</launch>

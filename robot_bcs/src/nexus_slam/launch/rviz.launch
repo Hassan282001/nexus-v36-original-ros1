@@ -1,0 +1,5 @@
+<launch>
+    <arg default="$(find nexus_slam)/config/bringup.rviz" name="rvizconfig"/>
+    <node args="-d $(arg rvizconfig)" name="rviz" pkg="rviz" required="true" type="rviz"/>
+    
+</launch>

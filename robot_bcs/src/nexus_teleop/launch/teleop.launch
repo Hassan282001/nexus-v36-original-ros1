@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="select_multi" default="true"/>
+  <arg name="cmd_vel" default="key_vel"/>
+
+	<node ns="nexus" pkg="nexus_teleop" type="teleop.py" name="teleop_kb" output="screen">
+		<remap from="cmd_vel" to="$(arg cmd_vel)"/>
+		<param name="linear_speed" value="0.05"/>
+		<param name="angular_speed" value="0.05"/>
+		<param name="steering_angle" value="0.1"/>
+    <param name="key_timeout" value="0.5"/>
+	</node>
+</launch>

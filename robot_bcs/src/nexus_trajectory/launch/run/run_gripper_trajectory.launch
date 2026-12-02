@@ -1,0 +1,7 @@
+<launch>
+    <include file="$(find nexus_static_transforms)/launch/tf_tree.launch">
+        <arg name="V32" value="True"/>
+    </include>
+
+    <node name="run_gripper_trajectory" pkg="nexus_trajectory" type="run_gripper_trajectory" output="screen"/>
+</launch>

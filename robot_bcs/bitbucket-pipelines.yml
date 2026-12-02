@@ -1,0 +1,109 @@
+image: ubuntu:20.04
+
+clone:
+  depth: 1
+
+definitions:
+  services:
+    docker:
+      memory: 3072
+
+  steps:
+    - step: &compile
+        name: Compile
+        size: 2x
+        services:
+          - docker
+        script:
+          - apt update && apt install -y git wget
+          - wget https://github.com/docker/compose/releases/download/v2.17.0/docker-compose-linux-x86_64 -O /usr/bin/docker-compose
+          - chmod +x /usr/bin/docker-compose
+          - docker login -u $NEXUS_REGISTRY_TOKEN -p $NEXUS_REGISTRY_TOKEN registry.digitalocean.com
+          - export DOCKER_BUILDKIT=0
+          - git submodule update --init
+          - docker-compose run compile
+        artifacts:
+          - bw-output/**
+          - build/**
+          - devel/**
+          - src/**
+
+    - step: &tests
+        name: Tests (Disabled)
+        # services:
+        #   - docker
+        # caches:
+        #   - docker
+        script:
+          - echo "Tests are disabled"
+          # - docker login -u $NEXUS_REGISTRY_TOKEN -p $NEXUS_REGISTRY_TOKEN registry.digitalocean.com
+          # - docker-compose -f docker-compose-tests.yml up
+
+    - step: &build
+        name: Build Docker Image
+        services:
+          - docker
+        script:
+          - apt update && apt install -y wget
+          - wget https://github.com/docker/compose/releases/download/v2.17.0/docker-compose-linux-x86_64 -O /usr/bin/docker-compose
+          - chmod +x /usr/bin/docker-compose
+          - docker login -u $NEXUS_REGISTRY_TOKEN -p $NEXUS_REGISTRY_TOKEN registry.digitalocean.com
+          - export DOCKER_BUILDKIT=0
+          - export BCS_TAG=latest; docker-compose build
+
+
+    - step: &build-push-image
+        name: Build & Push
+        services:
+          - docker
+        script:
+          - apt update && apt install -y wget
+          - wget https://github.com/docker/compose/releases/download/v2.17.0/docker-compose-linux-x86_64 -O /usr/bin/docker-compose
+          - chmod +x /usr/bin/docker-compose
+          - docker login -u $NEXUS_REGISTRY_TOKEN -p $NEXUS_REGISTRY_TOKEN registry.digitalocean.com
+
+          - export DOCKER_BUILDKIT=0
+          - export BCS_TAG=latest; docker-compose build
+          - export BCS_TAG=$BITBUCKET_TAG; docker-compose build
+
+          - export BCS_TAG=latest; docker-compose push
+          - export BCS_TAG=$BITBUCKET_TAG; docker-compose push
+
+    - step: &deploy
+        name: Deploy to Robot DB
+        script:
+          - apt update && apt install -y git python3 python3-pip
+          - mkdir ~/.pip && cp .nexus-deploy/pip.conf ~/.pip/pip.conf
+          - python3 -m pip install setuptools_scm
+          - python3 -m pip install robot-deployment-cli
+          - |
+            if [[ ${BITBUCKET_TAG} =~ ^[1-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*$ ]]; then
+              echo "Deploy to Production"
+              database=${DEPLOYMENTS_DB}
+            elif [[ ${BITBUCKET_TAG} =~ .*-rc[0-9]+$ ]]; then
+              echo "Deploy to Staging"
+              database=${DEPLOYMENTS_DB_STAGING}
+            else
+              echo "Deploy to Test"
+              database=${DEPLOYMENTS_DB_TEST}
+            fi
+            robot-deployment-cli push -m $database -v ${BITBUCKET_TAG} -s .nexus-deploy/nexus-deployment.json
+            robot-deployment-cli push -m $database -v ${BITBUCKET_TAG} -s .nexus-deploy/nexus-deployment.demo.json
+            robot-deployment-cli push -m $database -v ${BITBUCKET_TAG} -s .nexus-deploy/nexus-deployment.shutdown.json
+            robot-deployment-cli push -m $database -v ${BITBUCKET_TAG} -s .nexus-deploy/nexus-deployment.teleop.json
+
+pipelines:
+  custom:
+    analyze:
+      - step: *compile
+
+  pull-requests:
+    "**":
+      - step: *compile
+      - step: *build
+
+  tags:
+    "*":
+      - step: *compile
+      - step: *build-push-image
+      - step: *deploy

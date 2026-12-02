@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<launch>
+  
+  <node ns="nexus" name="consolidate_gps" pkg="swiftnav_ros" type="consolidate_sync.py" output="screen"/>
+
+</launch>

@@ -1,0 +1,12 @@
+<launch>
+    <node name="grip_opt" type="gripper_optimization.py" pkg="nexus_gripper_optimization" output="screen">
+        <param name="visualize" value="True"/>
+        <remap from="gripper_optimize" to="gripper_optimize"/>
+    </node>
+
+    <node name="caller" type="bag_test.py" pkg="nexus_gripper_optimization" output="screen">
+        <param name="bagfile_path" value="/home/jad/neural_net_output_right_delta.bag"/>
+        <param name="delta_name" value="right_delta"/>
+    </node>
+
+</launch>

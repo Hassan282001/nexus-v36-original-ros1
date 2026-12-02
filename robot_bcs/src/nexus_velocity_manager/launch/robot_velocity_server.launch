@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<launch>
+
+	<arg name="odom_topic" default="four_wheel/odom"/>
+	<arg name="velocity_topic" default="waypoint_follow_input_vel"/>
+	<arg name="threshold" default="0.005"/>
+	<arg name="fast_speed" default="0.15"/>
+	<arg name="slow_speed" default="0.05"/>
+
+	<node ns="nexus" name="robot_velocity_server" pkg="nexus_velocity_manager" type="robot_velocity_server_node" output="screen">
+		<remap from="odom_topic" to="$(arg odom_topic)"/>
+		<remap from="velocity_topic" to="$(arg velocity_topic)"/>
+		<param name="threshold" value="$(arg threshold)"/>
+        <param name="fast_speed" value="$(arg fast_speed)"/>
+        <param name="slow_speed" value="$(arg slow_speed)"/>
+	</node>
+
+</launch>

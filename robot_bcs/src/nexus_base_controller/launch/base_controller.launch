@@ -1,0 +1,80 @@
+<launch>
+
+    <arg name="joint_states_topic" default="joint_states"/>
+    <arg name="broadcast_transform" default="false"/>
+    <arg name="steering_only" default="False"/>
+    <arg name="modify_commands" default="True"/>
+
+    <arg name="wheel_increments" default="0"/>
+    <arg name="ninety_inch_width" default="1.14138470412"/>
+    <arg name="mm_per_increment" default="0.036688"/> 
+    <arg name="limit_acceleration" default="True"/>
+    
+    <arg name="vel_covariance_minimum" default="0.0001"/>
+    <arg name="velocity_covariance_multiplier" default="0.4"/> <!--around the value of 0.0001, at speed 0.05, vel_covariance_minimum is applied constantly-->
+    <arg name="steering_covariance" default="0.0008"/>
+    <arg name="check_maximum_deviation" default="False"/>
+    
+    <arg name="control_mode" default="inphase"/>
+    <arg name="inphase_multiplier" default="2.0"/>
+
+    <arg name="caster_x" default="1.32898775148" />
+    <arg name="caster_y" default="$(eval ninety_inch_width - mm_per_increment*wheel_increments)" />
+
+    <arg name="da_fl" default="0.0" />
+    <arg name="da_bl" default="0.0" />
+    <arg name="da_br" default="0.0" />
+    <arg name="da_fr" default="0.0" />
+
+    <arg name="radius" default="0.385"/>
+
+    <arg name="odom_topic" default="four_wheel/odom"/>
+    <arg name="radius_multiplier" default="1.0"/>
+    
+    <node ns="nexus" name="base_controller_node" pkg="nexus_base_controller" type="nexus_base_controller_node" output="screen">
+        <remap from="joint_states" to="$(arg joint_states_topic)"/>
+        <param name="debug" value="False"/>
+        <param name="control_mode" value="$(arg control_mode)"/>
+        <param name="inphase_multiplier" value="$(arg inphase_multiplier)"/>
+        
+        <param name="modify_commands" value="$(arg modify_commands)"/>
+
+        <param name="steering_only" value="$(arg steering_only)"/>
+        <param name="radius" value="$(arg radius)"/>
+        <param name="caster_x" value="$(arg caster_x)"/>
+        <param name="caster_y" value="$(arg caster_y)"/>
+
+        <param name="da_fl" value="$(arg da_fl)"/>
+        <param name="da_bl" value="$(arg da_bl)"/>
+        <param name="da_br" value="$(arg da_br)"/>
+        <param name="da_fr" value="$(arg da_fr)"/>
+    
+        <param name="calculate_pose_covariance" value="True"/>
+        
+        <param name="broadcast_transform" value="$(arg broadcast_transform)"/>
+
+        <param name="steering_covariance" value="$(arg steering_covariance)"/>
+        <param name="vel_covariance_minimum" value="$(arg vel_covariance_minimum)"/>
+        <param name="velocity_covariance_multiplier" value="$(arg velocity_covariance_multiplier)"/>
+        <param name="check_maximum_deviation" value="$(arg check_maximum_deviation)"/>
+        
+        <param name="limit_acceleration" value="$(arg limit_acceleration)"/>
+        <param name="radius_multiplier" value="$(arg radius_multiplier)"/>
+        
+        <remap from="odom" to="$(arg odom_topic)"/>
+        
+    </node>
+
+    <include file="$(find nexus_base_controller)/launch/mux.launch"/>
+
+    <arg name="disable_pause" default="False"/>
+    <arg name="robot_pause_odom_topic" default="four_wheel/odom"/>
+    <group unless="$(arg disable_pause)">
+        <include file="$(find nexus_pause_control)/launch/robot_pause.launch" >
+            <arg name="odom_topic" value="$(arg robot_pause_odom_topic)"/>
+
+        </include>
+        
+    </group>
+
+</launch>

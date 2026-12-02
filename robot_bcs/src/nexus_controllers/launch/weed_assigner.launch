@@ -1,0 +1,93 @@
+<launch>
+    <arg name="camera_name" />
+    <arg name="record" default="False"/>
+
+    <arg name="weed_slam" default="True"/>
+    <arg name="crop_slam" default="False"/>
+                
+    <arg name="delta_frame_name" default="$(arg camera_name)_delta_base_frame"/>
+    
+    <arg name="thinning" default="False"/>
+
+    <arg name="landmark_weed_topic" default="landmarks/$(arg camera_name)/weed/radius_filtered"/>
+    
+    <arg name="landmark_crop_topic" default="target_crops/$(arg camera_name)" if="$(arg thinning)"/>
+    <arg name="landmark_crop_topic" default="landmarks/$(arg camera_name)/crop" unless="$(arg thinning)"/>
+    
+    <arg name="process_drop" default="false"/>
+    <arg name="visualize_drop" default="false"/>
+    
+    <arg name="drop_cluster_threshold" default="0.1"/> 
+    <arg name="drop_distance_threshold" default="0.1"/> 
+    
+    <arg name="modulate_velocity" default="False"/>
+    <arg name="use_delta_vertical_pad" default="True"/>
+    <arg name="vertical_pad" default="0.0"/>
+
+    <arg name="gripper_offset_x" default="0.0"/>
+    <arg name="gripper_offset_y" default="0.0"/>
+
+    <arg name="odom_topic" default="four_wheel/odom"/>
+
+    <arg name="left_object_exclusion_offset" default="0"/>
+    <arg name="right_object_exclusion_offset" default="0"/>
+    <arg name="left_object_exclusion_enable" default="true"/>
+    <arg name="right_object_exclusion_enable" default="true"/>
+
+    <node ns="nexus" name="weed_assigner_$(arg camera_name)" pkg="nexus_controllers" type="weed_assigner_node" output="screen">
+
+        <remap from="landmark_weed_topic" to="$(arg landmark_weed_topic)"/>
+        <remap from="landmark_crop_topic" to="$(arg landmark_crop_topic)"/>
+                
+        <remap from="velocity_robot_interface" to="velocity_robot_interface_$(arg camera_name)_velocity_assigner"/>
+
+        <remap from="delta_crop_landmarks" to="$(arg camera_name)_delta_crop_landmarks"/>
+        <remap from="delta_weed_landmarks" to="$(arg camera_name)_delta_weed_landmarks"/>
+        
+        <remap from="odom_topic" to="$(arg odom_topic)"/>
+
+        <param name="robot_name" value="$(arg camera_name)"/>
+        <param name="use_delta_vertical_pad" value="$(arg use_delta_vertical_pad)"/>
+        <param name="vertical_pad_$(arg camera_name)" value="$(arg vertical_pad)"/>
+
+        <param name="weed_slam" value="$(arg weed_slam)"/>
+        <param name="crop_slam" value="$(arg crop_slam)"/>
+        
+        <param name="delta_frame_name" value="$(arg delta_frame_name)"/>
+        
+        <param name="visualize_assignments" value="False"/>
+
+        <param name="delta_ee_name" value="$(arg camera_name)_delta_end_effector"/>
+        <param name="delta_gripper_frame" value="$(arg camera_name)_delta_gripper_frame"/>
+
+        <param name="process_drop" value="$(arg process_drop)"/>
+        <param name="visualize_drop" value="$(arg visualize_drop)"/>
+
+        <param name="drop_cluster_threshold" value="$(arg drop_cluster_threshold)"/>
+        <param name="drop_distance_threshold" value="$(arg drop_distance_threshold)"/>
+  
+        <param name="modulate_velocity" value="$(arg modulate_velocity)"/>
+
+        <param name="gripper_offset_x" value="$(arg gripper_offset_x)"/>
+        <param name="gripper_offset_y" value="$(arg gripper_offset_y)"/>
+
+        <param name="left_object_exclusion_offset" value="$(arg left_object_exclusion_offset)"/>
+        <param name="right_object_exclusion_offset" value="$(arg right_object_exclusion_offset)"/>
+        <param name="left_object_exclusion_enable" value="$(arg left_object_exclusion_enable)"/>
+        <param name="right_object_exclusion_enable" value="$(arg right_object_exclusion_enable)"/>
+
+        <remap from="left_exclusion" to="$(arg camera_name)_arm_left_object_exclusion"/>
+        <remap from="right_exclusion" to="$(arg camera_name)_arm_right_object_exclusion"/>
+        <remap from="left_exclusion_enable" to="$(arg camera_name)_arm_left_object_exclusion_enable"/>
+        <remap from="right_exclusion_enable" to="$(arg camera_name)_arm_right_object_exclusion_enable"/>
+    </node>
+    
+
+    <group if="$(arg record)">
+        <include file="$(find nexus_record)/launch/record_weed_assigner_output.launch">
+            <arg name="docker" value="False"/>
+        </include>
+    </group>
+
+
+</launch>

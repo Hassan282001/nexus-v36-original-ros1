@@ -1,0 +1,32 @@
+<launch>
+ 
+    <arg name="visualize_working_area" default="False"/>
+    
+    <include file="$(find nexus_controllers)/launch/weed_assigner.launch">
+        <arg name="camera_name" value="left"/>
+        <arg name="using_delta_left" value="True"/>
+        <arg name="using_delta_mid" value="False"/>
+        <arg name="using_delta_right" value="False"/>
+        <arg name="visualize_working_area" value="$(arg visualize_working_area)"/>
+    </include>
+
+    <include file="$(find nexus_controllers)/launch/weed_assigner.launch">
+        <arg name="camera_name" value="mid"/>
+        <arg name="using_delta_left" value="False"/>
+        <arg name="using_delta_mid" value="True"/>
+        <arg name="using_delta_right" value="False"/>
+        <arg name="visualize_working_area" value="$(arg visualize_working_area)"/>
+    </include>
+
+    <include file="$(find nexus_controllers)/launch/weed_assigner.launch">
+        <arg name="camera_name" value="right"/>
+        <arg name="using_delta_left" value="False"/>
+        <arg name="using_delta_mid" value="False"/>
+        <arg name="using_delta_right" value="True"/>
+        <arg name="visualize_working_area" value="$(arg visualize_working_area)"/>
+    </include>
+
+
+</launch>
+
+

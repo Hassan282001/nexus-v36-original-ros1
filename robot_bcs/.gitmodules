@@ -1,0 +1,3 @@
+[submodule "src/robot-common-packages"]
+	path = src/robot-common-packages
+	url = git@bitbucket.org:nexus_robotics/robot-common-packages.git

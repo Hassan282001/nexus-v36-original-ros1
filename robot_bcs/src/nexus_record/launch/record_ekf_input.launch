@@ -1,0 +1,34 @@
+<launch>
+    <arg name="docker" default="True"/>
+    <arg name="output_location" default="/ekf_input.bag" if="$(arg docker)"/>
+    <arg name="output_location" default="$(find nexus_record)/bags/ekf_input.bag" unless="$(arg docker)"/>
+
+    <node name="ekf_input_recorder" pkg="rosbag" type="record" args="
+                                                            /nexus/mid_overhead/color/image_raw/compressed
+                                                            /nexus/mid_overhead/color/camera_info
+                                                            /nexus/mid_overhead/aligned_depth_to_color/image_raw/compressed
+                                                            /nexus/mid_overhead/infra2/image_rect_raw/compressed
+                                                            /nexus/mid_overhead/infra2/camera_info
+                                                            /nexus/mid_overhead/infra1/image_rect_raw/compressed
+                                                            /nexus/mid_overhead/infra1/camera_info
+                                                            /nexus/mid_overhead/gyro/sample
+                                                            /nexus/mid_overhead/accel/sample
+                                                            /nexus/mid_overhead/gyro/info
+                                                            /nexus/mid_overhead/accel/info
+        
+                                                            /nexus/joint_states
+                                                            /nexus/cmd_vel
+                                                            /tf_static
+                                                            /tf
+
+                                                            /nexus/gps_left/imu
+                                                            /nexus/gps_mid/imu
+                                                            /nexus/gps_right/imu
+
+                                                            /nexus/gps_left/rtkfix
+                                                            /nexus/gps_mid/rtkfix
+                                                            /nexus/gps_right/rtkfix
+
+                                                           -O $(arg output_location)"/>
+</launch>
+

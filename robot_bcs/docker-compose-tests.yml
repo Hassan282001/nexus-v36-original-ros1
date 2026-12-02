@@ -1,0 +1,26 @@
+version: "3.8"
+#
+# Environment Variables:
+#    -NEXUS_REGISTRY_URL: 
+#         Nexus Private Docker Registry URL (e.g. registry.digitalocean.com/nexus-robotics).
+#    -TAG: 
+#         Refers to the BCS docker image tag.
+#
+services:
+  integration-tests:
+    container_name: integration-tests
+    image: "${NEXUS_REGISTRY_URL}/robot/bcs:${TAG}"
+    volumes:
+      - .:/work
+    tty: true
+    network_mode: "host"
+    command: catkin_make -j3 run_tests
+    depends_on: 
+      - roscore
+
+  roscore:
+    container_name: roscore
+    image: ros:melodic-ros-base
+    command: roscore
+    tty: true
+    network_mode: "host"

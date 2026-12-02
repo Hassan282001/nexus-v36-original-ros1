@@ -1,0 +1,14 @@
+#goal definition
+Header header
+int32[] id_rows
+bool stop_after_this_row 
+bool exit_reverse 
+nav_msgs/Path[] paths
+int8 extension_distance 
+---
+#result definition
+bool result
+---
+#feedback
+uint16 state
+uint16 error_condition

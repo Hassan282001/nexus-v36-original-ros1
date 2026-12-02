@@ -1,0 +1,40 @@
+<launch>
+    <arg name="num_topics" default="1"/>
+    <arg name="record" default="False"/>
+
+    <arg name="play" default="False"/>
+    <arg name="bag_in"/>
+
+    <group if="$(arg play)">
+        <node name="player" pkg="rosbag" type="play" args="$(arg bag_in).bag"/>
+    </group>
+
+    <group if="$(eval num_topics == 1)">
+        <arg name="image_topic1" default="/nexus/mid_overhead/color/image_raw"/>
+        <node name="raw_republisher_1" pkg="image_transport" type="republish" args="compressed in:=$(arg image_topic1) out:=$(arg image_topic1)/raw"/>
+    </group>
+
+    <group if="$(eval num_topics == 2)">
+        <arg name="image_topic1" default="/nexus/mid_overhead/color/image_raw"/>
+        <node name="raw_republisher_1" pkg="image_transport" type="republish" args="compressed in:=$(arg image_topic1) out:=$(arg image_topic1)/raw"/>
+    
+        <arg name="image_topic2" default="/nexus/mid_overhead/aligned_depth_to_color/image_raw"/>
+        <node name="raw_republisher_2" pkg="image_transport" type="republish" args="compressed in:=$(arg image_topic2) out:=$(arg image_topic2)/raw"/>
+
+    </group>
+
+    <group if="$(arg record)">
+        <node name="recorder" pkg="rosbag" type="record" args="/nexus/cmd_vel 
+                                                                /nexus/four_wheel/odom 
+                                                                /nexus/gps_position 
+                                                                /nexus/joint_state
+                                                                /nexus/mid_overhead/aligned_depth_to_color/image_raw/raw
+                                                                /nexus/mid_overhead/color/camera_info
+                                                                /nexus/mid_overhead/color/image_raw/raw
+                                                                /nexus/mid_overhead/depth_query_mask/compressed
+                                                                /tf
+                                                                /tf_static
+                                                                -O $(arg bag_in)_raw.bag"/>
+    </group>
+
+</launch>

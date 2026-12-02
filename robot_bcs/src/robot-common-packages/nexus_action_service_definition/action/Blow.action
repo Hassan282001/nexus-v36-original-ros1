@@ -1,0 +1,6 @@
+bool blow
+float64 time
+bool stop_eventual
+---
+bool success
+---

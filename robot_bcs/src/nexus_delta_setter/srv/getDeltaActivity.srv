@@ -1,0 +1,4 @@
+---
+bool delta_left
+bool delta_right
+bool delta_mid

@@ -1,0 +1,6 @@
+string group
+string action
+---
+bool result
+nexus_action_service_definition/errorReport error_report
+---

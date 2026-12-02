@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="broadcast_transform" default="False"/>
+  <arg name="topic_name" default="gps_position"/>
+  <arg name="relative" default="False"/>
+
+  <node ns="nexus" name="two_antenna_gps_average" pkg="swiftnav_ros" type="two_antenna_gps_average_node" output="screen">
+    <param name="broadcast_transform" value="$(arg broadcast_transform)"/>
+    <remap from="gps_position" to="$(arg topic_name)"/>
+    <param name="relative" value="$(arg relative)"/>
+  </node>
+</launch>

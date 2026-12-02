@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<launch>
+
+    <arg name="broadcast_transform" default="False"/>
+    <arg name="gps1" default="left"/>
+    <arg name="gps2" default="mid"/>
+    <arg name="relative" default="False"/>
+
+    <include file="$(find swiftnav_ros)/launch/two_antenna_consolidate.launch">
+        <arg name="broadcast_transform" value="$(arg broadcast_transform)"/>
+        <arg name="gps1" value="$(arg gps1)"/>
+        <arg name="gps2" value="$(arg gps2)"/>
+        <arg name="relative" value="$(arg relative)"/>
+    </include>
+
+
+</launch>

@@ -1,0 +1,7 @@
+<launch>
+
+    <node name="can_recorder" type="record_can.py" pkg="nexus_can" output="screen">
+        <param name="folder" value="$(find nexus_can)/canlogs"/>    
+    </node>
+
+</launch>

@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<launch>
+
+	<arg name="odom_topic" default="four_wheel/odom"/>
+	<arg name="velocity_topic" default="pause_server_cmd_vel"/>
+	<arg name="threshold" default="0.005"/>
+
+	<include file="$(find nexus_pause_control)/launch/robot_pause_server.launch">
+		<arg name="odom_topic" value="$(arg odom_topic)"/>
+		<arg name="velocity_topic" value="$(arg velocity_topic)"/>
+		<arg name="threshold" value="$(arg threshold)"/>
+	</include>
+
+	<rosparam file="$(find nexus_pause_control)/config/pause_clients.yaml" command="load"/>
+
+	<node ns="nexus" name="robot_pause_interface" pkg="nexus_pause_control" type="robot_pause_generic_node" output="screen">
+		<remap from="odom_topic" to="$(arg odom_topic)"/>
+		<param name="threshold" value="$(arg threshold)"/>
+	</node>
+	
+</launch>

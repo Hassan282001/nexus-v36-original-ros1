@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<package>
+
+	<name>nexus_trajectory</name>
+	<version>0.1.0</version>
+	<description>trajectory related processes</description>
+	<maintainer email="jad@nexusrobotics.ca">Jad Tawil</maintainer>
+	<author email="jad@nexusrobotics.ca">Jad Tawil</author>
+	<license>BSD</license>
+	<url type="website"></url>
+
+	<buildtool_depend>catkin</buildtool_depend>
+	<build_depend>roscpp</build_depend>
+	<build_depend>std_msgs</build_depend>
+	<build_depend>sensor_msgs</build_depend>  
+	<build_depend>tf2_ros</build_depend>  
+	<build_depend>nexus_action_service_definition</build_depend>  
+	<build_depend>nexus_codian_manager</build_depend>
+	<build_depend>nexus_types</build_depend>
+	
+	<build_depend>nexus_collision_check</build_depend>
+	
+	<run_depend>nexus_codian_manager</run_depend>
+	<run_depend>nexus_types</run_depend>
+	
+	<run_depend>nexus_collision_check</run_depend>
+	<run_depend>nexus_action_service_definition</run_depend>
+
+	<run_depend>tf2_ros</run_depend>
+	<run_depend>roscpp</run_depend>
+	<run_depend>message_runtime</run_depend>
+	
+	<!-- <build_depend>message_generation</build_depend> -->
+
+</package>
+

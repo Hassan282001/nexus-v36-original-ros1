@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="twod_mode" default="False"/>
+
+  <arg name="file_name" default="gps_vo_wheel_2d" if="$(eval twod_mode)"/>
+  <arg name="file_name" default="gps_vo_wheel_3d" if="$(eval not twod_mode)"/>
+  
+  <arg name="file" default="$(find nexus_robot_localization)/config/$(arg file_name).yaml" />
+  
+  <node ns="nexus" pkg="robot_localization" type="ekf_localization_node" name="robot_localization_node" output="screen" clear_params="true">
+    <rosparam command="load" file="$(arg file)" />
+  </node>
+
+</launch>

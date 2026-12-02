@@ -1,0 +1,122 @@
+nexus:
+  topics: 
+    - name : "mid_delta/heartbeat"
+      condition: "using_delta_mid"
+      threshold: 4.5 
+      timer: 3
+      monitor : true
+    - name : "left_delta/heartbeat"
+      condition: "using_delta_left"
+      threshold: 4.5 
+      timer: 3 
+      monitor : true
+    - name : "right_delta/heartbeat"
+      condition: "using_delta_right"
+      threshold: 4.5 
+      timer: 3 
+      monitor : true
+    - name : "mid_overhead/depth/heartbeat"
+      condition: "using_delta_mid"
+      threshold: 1.8 
+      timer: 3 
+      monitor : true 
+    - name : "left_overhead/depth/heartbeat"
+      condition: "using_delta_left"
+      threshold: 1.8 
+      timer: 3 
+      monitor : true 
+    - name : "right_overhead/depth/heartbeat"
+      condition: "using_delta_right"
+      threshold: 1.8 
+      timer: 3 
+      monitor : true 
+    - name : "mid_overhead/color/heartbeat"
+      condition: "using_delta_mid"
+      threshold: 9 
+      timer: 3 
+      monitor : true 
+    - name : "left_overhead/color/heartbeat"
+      condition: "using_delta_left"
+      threshold: 9 
+      timer: 3 
+      monitor : true 
+    - name : "right_overhead/color/heartbeat"
+      condition: "using_delta_right"
+      threshold: 9 
+      timer: 3 
+      monitor : true 
+    - name : "mid_overhead/neural_net/heartbeat"
+      condition: "using_delta_mid"
+      threshold: 4.5 
+      timer: 3 
+      monitor : true 
+    - name : "left_overhead/neural_net/heartbeat"
+      condition: "using_delta_left"
+      threshold: 4.5 
+      timer: 3 
+      monitor : true 
+    - name : "right_overhead/neural_net/heartbeat"
+      condition: "using_delta_right"
+      threshold: 4.5 
+      timer: 3 
+      monitor : true 
+    - name : "gps_left/rtkfix"
+      condition: ""
+      threshold: 7.2 
+      timer: 1.5 
+      monitor : true 
+    - name : "gps_mid/rtkfix"
+      condition: ""
+      threshold: 7.2 
+      timer: 1.5 
+      monitor : true 
+    - name : "gps_right/rtkfix"
+      condition: ""
+      threshold: 7.2 
+      timer: 1.5 
+      monitor : true 
+    - name : "joint_states"
+      condition: ""
+      threshold: 13.5
+      timer: 2 
+      monitor : true 
+    - name : "fr_v/feedback"
+      condition: ""
+      threshold: 13.5
+      timer: 2 
+      monitor : true 
+    - name : "fl_v/feedback"
+      condition: ""
+      threshold: 13.5
+      timer: 2 
+      monitor : true 
+    - name : "br_v/feedback"
+      condition: ""
+      threshold: 13.5
+      timer: 2 
+      monitor : true 
+    - name : "bl_v/feedback"
+      condition: ""
+      threshold: 13.5
+      timer: 2 
+      monitor : true 
+    - name : "fr_r/feedback"
+      condition: ""
+      threshold: 13.5
+      timer: 2 
+      monitor : true 
+    - name : "fl_r/feedback"
+      condition: ""
+      threshold: 13.5
+      timer: 2 
+      monitor : true 
+    - name : "br_r/feedback"
+      condition: ""
+      threshold: 13.5
+      timer: 2 
+      monitor : true 
+    - name : "bl_r/feedback"
+      condition: ""
+      threshold: 13.5
+      timer: 2 
+      monitor : true 

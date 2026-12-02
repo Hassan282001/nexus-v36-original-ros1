@@ -1,0 +1,26 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+../include/vec.h
+cmath
+-
+stdexcept
+-
+vector
+-
+iostream
+-
+algorithm
+-
+assert.h
+-
+
+/home/jad/Documents/code/robot-bcs/src/lib/vec/src/vec.cpp
+vec.h
+/home/jad/Documents/code/robot-bcs/src/lib/vec/src/vec.h
+

@@ -1,0 +1,64 @@
+<launch>
+
+    <arg name="pid_configurator" default="False"/>
+    <arg name="num_trajectory_controllers" default="3"/>
+    <arg name="read_encoder_health" default="False"/>
+    <arg name="read_sin_cos_levels" default="False"/>
+
+    <arg name="amc_exclusions" default="[]"/>
+
+    <arg name="print_gripper_feedback" default="False"/>
+
+    <arg name="homing_value_node_1" value="5693186"/>
+    <arg name="homing_value_node_2" value="27216425"/>
+    <arg name="homing_value_node_3" value="339712"/>
+    <arg name="homing_value_node_4" value="11986088"/>
+    
+    <arg name="homing_value_node_5" value="15737508"/>
+    <arg name="homing_value_node_6" value="2877647"/>
+    <arg name="homing_value_node_7" value="31931475"/>
+    <arg name="homing_value_node_8" value="23015504"/>
+
+    <arg name="homing_value_node_9" value="19285064"/>
+    <arg name="homing_value_node_10" value="10171443"/>
+    <arg name="homing_value_node_11" value="19597962"/>
+    <arg name="homing_value_node_12" value="33437114"/>
+    
+    <arg name="disable_position_following_error" default="True"/>
+    
+    <arg name="retrieve_current_data" default="False"/>
+    <arg name="retrieve_dc_bus_voltage_data" default="False"/>
+
+    <include file="$(find nexus_can)/application/launch/v3/delta.launch">
+        <arg name="loop_rate" value="30"/>
+
+        <arg name="pid_configurator" value="$(arg pid_configurator)"/>
+        <arg name="num_trajectory_controllers" value="$(arg num_trajectory_controllers)"/>
+        <arg name="print_gripper_feedback" value="$(arg print_gripper_feedback)"/>
+        <arg name="read_encoder_health" value="$(arg read_encoder_health)"/>
+        <arg name="read_sin_cos_levels" value="$(arg read_sin_cos_levels)"/>
+
+        <arg name="amc_exclusions" value="$(arg amc_exclusions)"/>
+
+        <arg name="homing_value_node_1" value="$(arg homing_value_node_1)"/>
+        <arg name="homing_value_node_2" value="$(arg homing_value_node_2)"/>
+        <arg name="homing_value_node_3" value="$(arg homing_value_node_3)"/>
+        <arg name="homing_value_node_4" value="$(arg homing_value_node_4)"/>
+        <arg name="homing_value_node_5" value="$(arg homing_value_node_5)"/>
+        <arg name="homing_value_node_6" value="$(arg homing_value_node_6)"/>
+        <arg name="homing_value_node_7" value="$(arg homing_value_node_7)"/>
+        <arg name="homing_value_node_8" value="$(arg homing_value_node_8)"/>
+        <arg name="homing_value_node_9" value="$(arg homing_value_node_9)"/>
+        <arg name="homing_value_node_10" value="$(arg homing_value_node_10)"/>
+        <arg name="homing_value_node_11" value="$(arg homing_value_node_11)"/>
+        <arg name="homing_value_node_12" value="$(arg homing_value_node_12)"/>
+        <arg name="disable_position_following_error" value="$(arg disable_position_following_error)"/>
+        
+        <arg name="retrieve_current_data" value="$(arg retrieve_current_data)"/>
+        <arg name="retrieve_dc_bus_voltage_data" value="$(arg retrieve_dc_bus_voltage_data)"/>
+
+    </include>
+
+    <node ns="nexus" name="home_action_server_node" pkg="nexus_utility" type="home_server.py" output="screen"/>
+    
+</launch>

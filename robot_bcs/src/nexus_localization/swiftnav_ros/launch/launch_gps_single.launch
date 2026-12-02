@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<launch>
+
+    <include file="$(find swiftnav_ros)/launch/gps_position.launch">
+        <arg name="node_name" value="swiftnav_position_node"/>
+        <arg name="port" value="/dev/ttyUSB0"/>
+        <arg name="gps_topic" value="gps/rtkfix"/>
+        <arg name="transform" value="True"/>
+    </include>
+
+</launch>

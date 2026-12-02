@@ -1,0 +1,7 @@
+/home/jad/Documents/code/robot-bcs/src/lib/vec/cmake/CMakeFiles/install/strip.dir
+/home/jad/Documents/code/robot-bcs/src/lib/vec/cmake/CMakeFiles/edit_cache.dir
+/home/jad/Documents/code/robot-bcs/src/lib/vec/cmake/CMakeFiles/vec_types.dir
+/home/jad/Documents/code/robot-bcs/src/lib/vec/cmake/CMakeFiles/list_install_components.dir
+/home/jad/Documents/code/robot-bcs/src/lib/vec/cmake/CMakeFiles/install/local.dir
+/home/jad/Documents/code/robot-bcs/src/lib/vec/cmake/CMakeFiles/rebuild_cache.dir
+/home/jad/Documents/code/robot-bcs/src/lib/vec/cmake/CMakeFiles/install.dir

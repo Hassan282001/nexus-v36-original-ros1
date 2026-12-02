@@ -1,0 +1,11 @@
+<launch>
+    <node ns="nexus" name="imu_sync" pkg="nexus_robot_localization" type="synchronize_imu" output="screen"/>
+    <node ns="nexus" name="madwick" pkg="imu_filter_madgwick" type="imu_filter_node" output="screen">
+        <param name="use_mag" value="False"/>
+        <param name="publish_tf" value="True"/>
+        <param name="remove_gravity_vector" value="True"/>
+        <param name="orientation_stddev" value="0.2"/>
+    </node>
+
+
+</launch>

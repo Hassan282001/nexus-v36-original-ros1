@@ -1,0 +1,5 @@
+nexus:
+  velocity_clients:
+    - left_velocity_assigner
+    - mid_velocity_assigner
+    - right_velocity_assigner

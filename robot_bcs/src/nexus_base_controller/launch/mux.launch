@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+
+<launch>
+
+	<arg name="config_topics" value="$(find nexus_base_controller)/config/twist_mux_topics.yaml"/>
+	<arg name="lock_topics" value="$(find nexus_base_controller)/config/twist_lock_topics.yaml"/>
+	<arg name="cmd_vel_out" default="/nexus/cmd_vel"/>
+	<!--
+		If using xterm to launch a node use node kill to exit the process in a proper way
+	-->
+	<node ns="nexus" pkg="twist_mux" type="twist_mux" name="twist_mux" 	output="screen">
+		<remap from="cmd_vel_out" to="$(arg cmd_vel_out)"/>
+		<rosparam file="$(arg config_topics)" command="load"/>
+		<rosparam file="$(arg lock_topics)" command="load"/>
+	</node>
+
+</launch>

@@ -1,0 +1,3 @@
+<launch>
+  <test test-name="thinner_process_crops_test" pkg="nexus_controllers" type="thin-graph-analysis-test.py" />
+</launch>

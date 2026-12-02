@@ -1,0 +1,7 @@
+<launch>
+    <arg name="timeout" default="30"/>
+
+    <node name="shutdown_node" type="shutdown_robot.py" output="screen" pkg="nexus_state_machine">
+        <param name="timeout" value="$(arg timeout)"/>
+    </node>
+</launch>

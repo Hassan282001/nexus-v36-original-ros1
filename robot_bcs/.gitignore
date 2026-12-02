@@ -1,0 +1,25 @@
+*.bag
+*.pyc
+build/
+src/lib/vec/build/**
+devel/
+bw-output/
+.catkin_workspace
+src/nexus_can/canlogs/
+.vscode
+.idea
+!src/nexus_rqt_viz/CropFieldMaps/**/**/*
+
+# Sonar
+.scanner*
+.sonar*
+sonar*
+
+CMakeLists.txt.user
+*~
+.DS_Store
+.sync-config.cson
+
+cmake-build-debug/
+.env
+.cache/clangd/*

@@ -1,0 +1,3 @@
+<launch>
+    <node ns="nexus" name="dummy_localization_publisher" type="dummy_localization_publisher.py" pkg="nexus_robot_localization" output="screen"/>
+</launch>

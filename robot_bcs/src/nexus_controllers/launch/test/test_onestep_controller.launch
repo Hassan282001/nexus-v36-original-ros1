@@ -1,0 +1,286 @@
+<launch>
+
+    <arg name="using_delta_mid" default="False"/>
+    <arg name="using_delta_left" default="False"/>
+    <arg name="using_delta_right" default="False"/>
+
+    <arg name="write_duration_to_file" default="False"/>
+
+    <arg name="bag_test_mode" default="False"/>
+    <arg name="user_input" default="False"/>
+    <arg name="wait_time_thread_pad" default="0.1"/>
+    <arg name="controller" default="True"/>
+    <arg name="use_gripper" default="True"/>
+    <arg name="project_time" default="True"/>
+    <arg name="projection_time" default="0.09"/>
+    <arg name="padding_time" default="0.05"/>
+
+    <arg name="gripper_optimization" default="False"/>
+
+    <arg name="use_blow" default="False"/>
+    <arg name="blow_time" default="0.35"/>
+    <arg name="gripper_length" default="0.02"/> <!--this has to be set to half the real world gripper length-->
+    <arg name="gripper_width" default="0.01"/> <!--this has to be set to half the real world gripper width-->
+
+    <arg name="go_up_height_z" default="0.1"/>
+
+    <arg name="user_pass_idle" default="True"/>
+
+    <arg name="ignore_twist_state" default="False"/>
+
+    <arg name="pick_on_loop" default="False"/>
+
+    <arg name="odom_topic" default="four_wheel/odom"/>
+
+    <arg name="publish_termination_time" default="False"/>
+    <arg name="sample_random" default="False"/>
+    <arg name="debug_left" default="False"/>
+    <arg name="debug_mid" default="False"/>
+    <arg name="debug_right" default="False"/>
+
+    <arg name="gripper_optimize_rotation" default="True"/>
+
+    <arg name="rest_max_acceleration" default="25" />
+    <arg name="max_acceleration" default="35" />
+
+    <arg name="dry_run" default="False"/>
+
+    <arg name="paused" default="False"/>
+
+    <arg name="use_average_velocity_projection" default="False"/>
+    <arg name="use_velocity_buffer" default="False"/>
+    <arg name="velocity_project_setting" default="v_x"/>
+
+    <arg name="time_gripper_offset" default="0.1"/>
+
+    <arg name="time_blow_offset" default="0.05"/>
+
+    <arg name="exhaustive_debug" default="False"/>
+
+    <arg name="publish_statistics" default="True"/>
+    <arg name="drop_along" default="False"/>
+    
+    <arg name="sim_mode" default="False"/>
+    <arg name="exhaustive_debug_time_projector" default="False"/>
+    
+    <arg name="rest_position_x_mid" default="-0.25"/>
+    <arg name="rest_position_y_mid" default="0.0"/>
+    
+    <arg name="rest_position_x_left" default="0.0"/>
+    <arg name="rest_position_y_left" default="-0.25"/>
+    
+    <arg name="rest_position_x_right" default="0.0"/>
+    <arg name="rest_position_y_right" default="0.25"/>
+    
+    <arg name="thinning" default="False"/>
+    <arg name="time_open_offset" default="0.01"/>
+        
+    <arg name="predict_trajectory_times" default="False"/>
+    <arg name="duration_from_file" default="False"/>
+
+    <arg name="rest_position_z" default="-0.58"/>
+    
+    <group if="$(eval controller and using_delta_mid)">
+        <include file="$(find nexus_controllers)/launch/onestep/onestep_controller.launch">
+            <arg name="debug" value="$(arg debug_mid)"/>
+            <arg name="robot_name" value="mid"/>
+            <arg name="path_to_duration_file" default="$(find nexus_controllers)/durations/mid_delta_duration_file.txt"/>
+            <arg name="pick_on_loop" value="$(arg pick_on_loop)"/>
+            <arg name="odom_topic" value="$(arg odom_topic)"/>
+            <arg name="bag_test_mode" value="$(arg bag_test_mode)"/>
+            <arg name="user_input" value="$(arg user_input)"/>
+            <arg name="paused" value="$(arg paused)"/>
+            <arg name="wait_time_thread_pad" value="$(arg wait_time_thread_pad)"/>
+            <arg name="write_duration_to_file" value="$(arg write_duration_to_file)"/>
+            <arg name="use_gripper" value="$(arg use_gripper)"/>
+            <arg name="project_time" value="$(arg project_time)"/>
+            <arg name="padding_time" value="$(arg padding_time)"/>
+            <arg name="gripper_optimization" value="$(arg gripper_optimization)"/>
+            <arg name="rest_max_acceleration" value="$(arg rest_max_acceleration)"/>
+            <arg name="use_blow" value="$(arg use_blow)"/>
+            <arg name="blow_time" value="$(arg blow_time)"/>
+            <arg name="gripper_length" value="$(arg gripper_length)"/>
+            <arg name="gripper_width" value="$(arg gripper_width)"/>
+
+            <arg name="go_up_height_z" value="$(arg go_up_height_z)"/>
+
+            <arg name="ignore_twist_state" value="$(arg ignore_twist_state)"/>
+
+            <arg name="user_pass_idle" value="$(arg user_pass_idle)"/>
+            <arg name="max_acceleration" value="$(arg max_acceleration)"/>
+            <arg name="projection_time" value="$(arg projection_time)"/>
+
+            <arg name="publish_termination_time" value="$(arg publish_termination_time)"/>
+            <arg name="sample_random" value="$(arg sample_random)"/>
+
+            <arg name="use_average_velocity_projection" value="$(arg use_average_velocity_projection)"/>
+            <arg name="use_velocity_buffer" value="$(arg use_velocity_buffer)"/>
+
+            <arg name="velocity_project_setting" value="$(arg velocity_project_setting)"/>
+
+            <arg name="gripper_optimize_rotation" value="$(arg gripper_optimize_rotation)"/>
+
+            <arg name="dry_run" value="$(arg dry_run)"/>
+
+            <arg name="time_gripper_offset" value="$(arg time_gripper_offset)"/>
+
+            <arg name="time_blow_offset" value="$(arg time_blow_offset)"/>
+
+            <arg name="exhaustive_debug" value="$(arg exhaustive_debug)"/>
+
+            <arg name="publish_statistics" value="$(arg publish_statistics)"/>
+
+            <arg name="drop_along" value="$(arg drop_along)"/>
+            <arg name="sim_mode" value="$(arg sim_mode)"/>
+            
+            <arg name="exhaustive_debug_time_projector" value="$(arg exhaustive_debug_time_projector)"/>
+
+            <arg name="rest_position_x" value="$(arg rest_position_x_mid)"/>
+            <arg name="rest_position_y" value="$(arg rest_position_y_mid)"/>
+
+            <arg name="predict_trajectory_times" value="$(arg predict_trajectory_times)"/>
+            <arg name="duration_from_file" value="$(arg duration_from_file)"/>
+            <arg name="duration_file_folder" value="$(find nexus_controllers)/config"/>
+            <arg name="rest_position_z" value="$(arg rest_position_z)"/>
+
+    	    <arg name="thinning" value="$(arg thinning)"/>
+            <arg name="time_open_offset" value="$(arg time_open_offset)"/>
+    
+        </include>
+    </group>
+
+    <group if="$(eval controller and using_delta_left)">
+        <include file="$(find nexus_controllers)/launch/onestep/onestep_controller.launch">
+            <arg name="debug" value="$(arg debug_left)"/>
+            <arg name="robot_name" value="left"/>
+            <arg name="path_to_duration_file" default="$(find nexus_controllers)/durations/left_delta_duration_file.txt"/>
+            <arg name="pick_on_loop" value="$(arg pick_on_loop)"/>
+            <arg name="odom_topic" value="$(arg odom_topic)"/>
+            <arg name="bag_test_mode" value="$(arg bag_test_mode)"/>
+            <arg name="user_input" value="$(arg user_input)"/>
+            <arg name="paused" value="$(arg paused)"/>
+            <arg name="wait_time_thread_pad" value="$(arg wait_time_thread_pad)"/>
+            <arg name="write_duration_to_file" value="$(arg write_duration_to_file)"/>
+            <arg name="use_gripper" value="$(arg use_gripper)"/>
+            <arg name="project_time" value="$(arg project_time)"/>
+            <arg name="padding_time" value="$(arg padding_time)"/>
+            <arg name="gripper_optimization" value="$(arg gripper_optimization)"/>
+            <arg name="rest_max_acceleration" value="$(arg rest_max_acceleration)"/>
+            <arg name="use_blow" value="$(arg use_blow)"/>
+            <arg name="blow_time" value="$(arg blow_time)"/>
+            <arg name="gripper_length" value="$(arg gripper_length)"/>
+            <arg name="gripper_width" value="$(arg gripper_width)"/>
+
+            <arg name="go_up_height_z" value="$(arg go_up_height_z)"/>
+
+            <arg name="ignore_twist_state" value="$(arg ignore_twist_state)"/>
+
+            <arg name="user_pass_idle" value="$(arg user_pass_idle)"/>
+            <arg name="max_acceleration" value="$(arg max_acceleration)"/>
+            <arg name="projection_time" value="$(arg projection_time)"/>
+
+            <arg name="publish_termination_time" value="$(arg publish_termination_time)"/>
+            <arg name="sample_random" value="$(arg sample_random)"/>
+
+            <arg name="use_average_velocity_projection" value="$(arg use_average_velocity_projection)"/>
+            <arg name="use_velocity_buffer" value="$(arg use_velocity_buffer)"/>
+
+            <arg name="velocity_project_setting" value="$(arg velocity_project_setting)"/>
+
+            <arg name="gripper_optimize_rotation" value="$(arg gripper_optimize_rotation)"/>
+
+            <arg name="dry_run" value="$(arg dry_run)"/>
+
+            <arg name="time_gripper_offset" value="$(arg time_gripper_offset)"/>
+
+            <arg name="time_blow_offset" value="$(arg time_blow_offset)"/>
+            
+            <arg name="exhaustive_debug" value="$(arg exhaustive_debug)"/>
+
+            <arg name="publish_statistics" value="$(arg publish_statistics)"/>
+
+            <arg name="drop_along" value="$(arg drop_along)"/>
+            <arg name="sim_mode" value="$(arg sim_mode)"/>
+            
+            <arg name="exhaustive_debug_time_projector" value="$(arg exhaustive_debug_time_projector)"/>
+
+            <arg name="rest_position_x" value="$(arg rest_position_x_left)"/>
+            <arg name="rest_position_y" value="$(arg rest_position_y_left)"/>
+
+            <arg name="predict_trajectory_times" value="$(arg predict_trajectory_times)"/>
+            <arg name="duration_from_file" value="$(arg duration_from_file)"/>
+            <arg name="duration_file_folder" value="$(find nexus_controllers)/config"/>
+            <arg name="rest_position_z" value="$(arg rest_position_z)"/>
+            
+            <arg name="thinning" value="$(arg thinning)"/>
+            
+            <arg name="time_open_offset" value="$(arg time_open_offset)"/>
+        </include>
+    </group>
+
+    <group if="$(eval controller and using_delta_right)">
+        <include file="$(find nexus_controllers)/launch/onestep/onestep_controller.launch">
+            <arg name="debug" value="$(arg debug_right)"/>
+            <arg name="robot_name" value="right"/>
+            <arg name="path_to_duration_file" default="$(find nexus_controllers)/durations/right_delta_duration_file.txt"/>
+            <arg name="pick_on_loop" value="$(arg pick_on_loop)"/>
+            <arg name="odom_topic" value="$(arg odom_topic)"/>
+            <arg name="bag_test_mode" value="$(arg bag_test_mode)"/>
+            <arg name="user_input" value="$(arg user_input)"/>
+            <arg name="paused" value="$(arg paused)"/>
+            <arg name="wait_time_thread_pad" value="$(arg wait_time_thread_pad)"/>
+            <arg name="write_duration_to_file" value="$(arg write_duration_to_file)"/>
+            <arg name="use_gripper" value="$(arg use_gripper)"/>
+            <arg name="project_time" value="$(arg project_time)"/>
+            <arg name="padding_time" value="$(arg padding_time)"/>
+            <arg name="gripper_optimization" value="$(arg gripper_optimization)"/>
+            <arg name="rest_max_acceleration" value="$(arg rest_max_acceleration)"/>
+            <arg name="use_blow" value="$(arg use_blow)"/>
+            <arg name="blow_time" value="$(arg blow_time)"/>
+            <arg name="gripper_length" value="$(arg gripper_length)"/>
+            <arg name="gripper_width" value="$(arg gripper_width)"/>
+
+            <arg name="go_up_height_z" value="$(arg go_up_height_z)"/>
+
+            <arg name="ignore_twist_state" value="$(arg ignore_twist_state)"/>
+
+            <arg name="user_pass_idle" value="$(arg user_pass_idle)"/>
+            <arg name="max_acceleration" value="$(arg max_acceleration)"/>
+            <arg name="projection_time" value="$(arg projection_time)"/>
+
+            <arg name="publish_termination_time" value="$(arg publish_termination_time)"/>
+            <arg name="sample_random" value="$(arg sample_random)"/>
+
+            <arg name="use_average_velocity_projection" value="$(arg use_average_velocity_projection)"/>
+            <arg name="use_velocity_buffer" value="$(arg use_velocity_buffer)"/>
+
+            <arg name="velocity_project_setting" value="$(arg velocity_project_setting)"/>
+
+            <arg name="gripper_optimize_rotation" value="$(arg gripper_optimize_rotation)"/>
+
+            <arg name="dry_run" value="$(arg dry_run)"/>
+            <arg name="time_gripper_offset" value="$(arg time_gripper_offset)"/>
+            <arg name="time_blow_offset" value="$(arg time_blow_offset)"/>
+            
+            <arg name="exhaustive_debug" value="$(arg exhaustive_debug)"/>
+
+            <arg name="publish_statistics" value="$(arg publish_statistics)"/>
+
+            <arg name="drop_along" value="$(arg drop_along)"/>
+            <arg name="sim_mode" value="$(arg sim_mode)"/>
+            <arg name="exhaustive_debug_time_projector" value="$(arg exhaustive_debug_time_projector)"/>
+
+            <arg name="rest_position_x" value="$(arg rest_position_x_right)"/>
+            <arg name="rest_position_y" value="$(arg rest_position_y_right)"/>
+
+            <arg name="predict_trajectory_times" value="$(arg predict_trajectory_times)"/>
+            <arg name="duration_from_file" value="$(arg duration_from_file)"/>
+            <arg name="duration_file_folder" value="$(find nexus_controllers)/config"/>
+            <arg name="rest_position_z" value="$(arg rest_position_z)"/>
+
+            <arg name="thinning" value="$(arg thinning)"/>
+            
+            <arg name="time_open_offset" value="$(arg time_open_offset)"/>
+        </include>
+    </group>
+</launch>

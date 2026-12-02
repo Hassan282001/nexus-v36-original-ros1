@@ -1,0 +1,68 @@
+<launch>
+    <arg name="docker" default="True"/>
+    <arg name="output_location" default="/metric_input.bag" if="$(arg docker)"/>
+    <arg name="output_location" default="$(find nexus_record)/bags/metric_input.bag" unless="$(arg docker)"/>
+
+    <node name="metric_input_recorder" pkg="rosbag" type="record" args=" 
+
+                                                                        /nexus/association_landmarks/left/crop
+                                                                        /nexus/association_landmarks/left/weed
+                                                                        /nexus/outofframe_landmarks/left/crop
+                                                                        /nexus/outofframe_landmarks/left/weed
+                                                                        /nexus/landmarks/left/crop
+                                                                        /nexus/landmarks/left/weed
+                                                                        /nexus/left_overhead/measurement_image/compressed
+                                                                        /nexus/left_overhead/resized/image_raw/slam/compressed
+                                                                        /nexus/left_delta_weed_landmarks
+                                                                        /nexus/left_delta_crop_landmarks
+                                                                        /nexus/left_delta_weed_abandoned
+                                                                        /nexus/left_collision_weed_error
+                                                                        /nexus/left_delta_weed_error
+                                                                        /nexus/left_delta_weed_attempted
+                                                                        /nexus/left_delta_weed_commanded
+                                                                        /nexus/left_overhead/measurements
+
+                                                                        /nexus/association_landmarks/mid/crop
+                                                                        /nexus/association_landmarks/mid/weed
+                                                                        /nexus/outofframe_landmarks/mid/crop
+                                                                        /nexus/outofframe_landmarks/mid/weed
+                                                                        /nexus/landmarks/mid/crop
+                                                                        /nexus/landmarks/mid/weed
+                                                                        /nexus/mid_overhead/measurement_image/compressed
+                                                                        /nexus/mid_overhead/resized/image_raw/slam/compressed
+                                                                        /nexus/mid_delta_weed_landmarks
+                                                                        /nexus/mid_delta_crop_landmarks
+                                                                        /nexus/mid_delta_weed_abandoned
+                                                                        /nexus/mid_collision_weed_error
+                                                                        /nexus/mid_delta_weed_error
+                                                                        /nexus/mid_delta_weed_attempted
+                                                                        /nexus/mid_delta_weed_commanded
+                                                                        /nexus/mid_overhead/measurements
+
+                                                                        /nexus/association_landmarks/right/crop
+                                                                        /nexus/association_landmarks/right/weed
+                                                                        /nexus/outofframe_landmarks/right/crop
+                                                                        /nexus/outofframe_landmarks/right/weed
+                                                                        /nexus/landmarks/right/crop
+                                                                        /nexus/landmarks/right/weed
+                                                                        /nexus/right_overhead/measurement_image/compressed
+                                                                        /nexus/right_overhead/resized/image_raw/slam/compressed
+                                                                        /nexus/right_delta_weed_landmarks
+                                                                        /nexus/right_delta_crop_landmarks
+                                                                        /nexus/right_collision_weed_error
+                                                                        /nexus/right_delta_weed_error
+                                                                        /nexus/right_delta_weed_attempted
+                                                                        /nexus/right_delta_weed_commanded
+                                                                        /nexus/right_overhead/measurements
+
+                                                                        /nexus/left_delta_delta_pose
+                                                                        /nexus/mid_delta_delta_pose
+                                                                        /nexus/right_delta_delta_pose
+
+                                                                        /nexus/joint_states
+                                                                        
+                                                                        /tf
+                                                                        /tf_static
+                                                                      -O $(arg output_location)"/>
+
+</launch>

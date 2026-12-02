@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<launch>
+    <arg name="node_name" default="swiftnav_position_node"/>
+    <arg name="port" default="/tmp/virtualcom0"/>
+    <arg name="gps_topic" default="gps/rtkfix"/>
+    <arg name="llh_topic" default="gps/fix"/>
+    <arg name="gps_cov_topic" default="gps/cov"/>
+    <arg name="imu_topic" default="gps/imu"/>
+    <arg name="transform" default="False"/>
+    <arg name="rtk_status_topic" default="gps/rtk/status"/>
+    
+    <arg name="disable_pause_gps" default="False"/>
+
+    <arg name="pause_robot_interface_gps" default="pause_robot_interface_gps"/>
+    <node ns="nexus" pkg="swiftnav_ros" type="swiftnav_ros_node" name="$(arg node_name)" output="screen">
+      <param name="port" value="$(arg port)"/>
+      <param name="disable_pause_gps" value="$(arg disable_pause_gps)"/>
+      <remap from="gps/rtkfix" to="$(arg gps_topic)"/>
+      <remap from="gps/cov" to="$(arg gps_cov_topic)"/>
+      <remap from="gps/imu" to="$(arg imu_topic)"/>
+      <remap from="gps/fix" to="$(arg llh_topic)"/>
+      <remap from="gps/rtk/status" to="$(arg rtk_status_topic)"/>
+      <param name="transform" value="$(arg transform)"/>
+      <remap from="pause_robot_interface_gps" to="$(arg pause_robot_interface_gps)"/>
+    </node>
+
+</launch>

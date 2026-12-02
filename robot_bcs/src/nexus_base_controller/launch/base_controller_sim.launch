@@ -1,0 +1,50 @@
+<launch>
+
+    <arg name="broadcast_transform" default="false"/>
+    <arg name="steering_only" default="False"/>
+    <arg name="add_noise" default="False"/>
+
+    <arg name="vel_covariance_minimum" default="0.0001"/>
+    <arg name="velocity_covariance_multiplier" default="4.0"/>
+    <arg name="steering_covariance" default="0.0008"/>
+    
+    <arg name="check_maximum_deviation" default="False"/>
+
+    <arg name="max_linear_acceleration" default="10"/>
+    <arg name="max_angular_acceleration" default="10"/>
+    <arg name="limit_acceleration" default="True"/>    
+    <arg name="base_frame" default="base_footprint"/>
+    <arg name="world_frame" default="odom"/>
+    <arg name="dw_synth" default="0.0"/>
+
+    <node ns="nexus" name="base_controller_node" pkg="nexus_base_controller" type="nexus_base_controller_node_sim" output="screen">
+
+        <param name="steering_only" value="$(arg steering_only)"/>
+        <param name="caster_x" value="0.8"/>
+        <param name="caster_y" value="0.9648775"/>
+        
+        <param name="calculate_pose_covariance" value="True"/>
+        
+        <param name="radius" value="0.15"/>
+
+        <param name="dw_synth" value="$(arg dw_synth)"/>
+        <param name="broadcast_transform" value="$(arg broadcast_transform)"/>
+        <param name="velocity_covariance_multiplier" value="$(arg velocity_covariance_multiplier)"/>
+        
+        <param name="max_linear_acceleration" value="$(arg max_linear_acceleration)"/>
+        <param name="max_angular_acceleration" value="$(arg max_angular_acceleration)"/>
+
+        <param name="steering_covariance" value="$(arg steering_covariance)"/>
+        <param name="vel_covariance_minimum" value="$(arg vel_covariance_minimum)"/>
+        <param name="check_maximum_deviation" value="$(arg check_maximum_deviation)"/>
+
+        <param name="limit_acceleration" value="$(arg limit_acceleration)"/>
+        <param name="add_noise" value="$(arg add_noise)"/>
+        <param name="base_frame" value="$(arg base_frame)"/>
+        <param name="world_frame" value="$(arg world_frame)"/>
+        
+        <remap from="odom" to="four_wheel/odom"/>
+        
+    </node>
+
+</launch>

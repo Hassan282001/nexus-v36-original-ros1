@@ -1,0 +1,28 @@
+{
+    "project_name": "robot-bcs-demo",
+    "project_version": "{vars-embed:project_version}",
+    "env_vars": {
+        "ROBOT_NUMBER": "{vars-local:robot_num}",
+        "TAG": "{vars-embed:project_version}",
+        "PORTAINER_API_KEY": "{env:PORTAINER_API_KEY}",
+        "ROS_MASTER_URI": "{env:ROS_MASTER_URI}",
+        "BEDHEIGHT": "9"
+    },
+    "docker_images": [
+        "registry.digitalocean.com/nexus-robotics/robot/bcs:{vars-embed:project_version}"
+    ],
+    "portainer_deployment": {
+        "stack_name": "demo",
+        "start_after_deploy": false,
+        "docker_compose_file": "{file-embed:docker-compose.demo.yml}",
+        "access_control": {
+            "admin_only": false,
+            "teams": [
+                "{vars-local:robot_id}-portainer-developers",
+                "{vars-local:robot_id}-portainer-operators"
+            ]
+        }
+    },
+    "git_deployment": null,
+    "extra_files": []
+}

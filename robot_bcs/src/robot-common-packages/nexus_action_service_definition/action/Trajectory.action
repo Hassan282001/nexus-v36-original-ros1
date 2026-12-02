@@ -1,0 +1,89 @@
+#Move Options
+float64 x
+float64 y
+float64 z
+float64 parabolic_offset
+uint16 resolution
+uint16 twist_resolution
+
+#gripper Move
+float64 gripper_pad
+float64 gripper_target
+
+#Velocity tracking options
+float64[] twist_base
+float64 projection_time
+
+floatArrays control_points
+
+#TYPE_ACC_VEL
+float64[] max_acceleration
+float64[] max_velocity
+
+#GRIPPER SETTING
+float64 max_gripper_acceleration
+
+float64 go_up_height_x
+float64 go_up_height_y
+float64 go_up_height_z
+
+uint16 go_up_resolution
+
+# Should we check for collision
+bool collision_avoidance
+
+float64 wait_time_thread_pad
+float64 time_gripper_offset
+float64 time_open_gripper_offset_percentage
+float64 time_blow_offset
+
+float64 total_duration
+float64 spline_duration
+
+bool final_duration
+
+bool check_working_area
+
+#Options Selection
+uint8 sequence
+uint8 TYPE_MOVE=0
+uint8 TYPE_MOVE_GRIPPER=1
+uint8 TYPE_GRIPPER_ONLY=2
+
+uint8 profile
+uint8 TYPE_SPLINE=0
+uint8 TYPE_SPLINE_UP=1
+uint8 TYPE_SPLINE_TWIST=2
+uint8 TYPE_SPLINE_TWIST_UP=3
+uint8 TYPE_PARABOLIC=4
+uint8 TYPE_PARABOLIC_TWIST=5
+uint8 TYPE_STRAIGHT=6
+
+bool dry_run
+bool exhaustive_debug
+bool time_debug
+bool publish_termination_time
+bool trigger_gripper
+bool open_gripper
+bool use_blow
+float64 blow_time
+
+# Target Info
+string target_class
+uint32 target_id
+
+---
+#result definition
+uint8 abort_condition
+float64 tx_spline
+float64 ty_spline
+float64 tz_spline
+float64 tx_final
+float64 ty_final
+float64 tz_final
+float64 elapsed
+float64 start_time
+float64 end_time
+---
+#feedback
+string state

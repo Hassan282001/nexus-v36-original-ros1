@@ -1,0 +1,10 @@
+<launch>
+
+    <arg name="sleep_time_between" default="1.0"/>
+
+    <node ns="nexus" name="kacanopen_application_trajectory_gripper_close_caller" type="kacanopen_application_trajectory_gripper_close_caller" pkg="nexus_can" output="screen">
+        <param name="sleep_time_between" value="$(arg sleep_time_between)"/>
+
+    </node>
+
+</launch>

@@ -1,0 +1,26 @@
+{
+    "project_name": "robot-bcs-shutdown",
+    "project_version": "{vars-embed:project_version}",
+    "env_vars": {
+        "TAG": "{vars-embed:project_version}",
+        "PORTAINER_API_KEY": "{env:PORTAINER_API_KEY}",
+        "ROS_MASTER_URI": "{env:ROS_MASTER_URI}"
+    },
+    "docker_images": [
+        "registry.digitalocean.com/nexus-robotics/robot/bcs:{vars-embed:project_version}"
+    ],
+    "portainer_deployment": {
+        "stack_name": "shutdown-robot",
+        "start_after_deploy": false,
+        "docker_compose_file": "{file-embed:docker-compose.shutdown.yml}",
+        "access_control": {
+            "admin_only": false,
+            "teams": [
+                "{vars-local:robot_id}-portainer-developers",
+                "{vars-local:robot_id}-portainer-operators"
+            ]
+        }
+    },
+    "git_deployment": null,
+    "extra_files": []
+}

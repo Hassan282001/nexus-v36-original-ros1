@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="broadcast_transform" default="False"/>
+  <arg name="gps1" default="left"/>
+  <arg name="gps2" default="mid"/>
+  <arg name="relative" default="False"/>
+  
+  <node ns="nexus" name="two_antenna_gps" pkg="swiftnav_ros" type="two_antenna_gps_node" output="screen">
+    <param name="broadcast_transform" value="$(arg broadcast_transform)"/>
+    <param name="left_gps_frame" value="gps_$(arg gps1)"/>
+    <param name="right_gps_frame" value="gps_$(arg gps2)"/>
+    <remap from="gps_left/rtkfix" to="gps_$(arg gps1)/rtkfix"/>
+    <remap from="gps_right/rtkfix" to="gps_$(arg gps2)/rtkfix"/>
+    <param name="relative" value="$(arg relative)"/>
+    <remap from="gps_front" to="gps_position/front"/>
+    <remap from="gps_back" to="gps_position/back"/>
+  </node>
+</launch>

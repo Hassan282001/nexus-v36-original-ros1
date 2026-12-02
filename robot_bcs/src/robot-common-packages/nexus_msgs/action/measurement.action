@@ -1,0 +1,9 @@
+float64 timeout
+float64 interval
+---
+#result
+bool success
+float64 waited_for
+nexus_msgs/objectPoints bx_weed
+nexus_msgs/objectPoints bx_crop
+---

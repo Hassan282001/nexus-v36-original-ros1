@@ -1,0 +1,10 @@
+# SetThinningParameters.srv
+
+# Request
+float64 thin_distance
+float64 minimum_distance
+float64 inter_row_distance
+---
+# Response
+bool success
+string message

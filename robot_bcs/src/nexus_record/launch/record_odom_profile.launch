@@ -1,0 +1,20 @@
+<launch>
+    <arg name="docker" default="True"/>
+    <arg name="output_location" default="/odom_info.bag" if="$(arg docker)"/>
+    <arg name="output_location" default="$(find nexus_record)/bags/odom_info.bag" unless="$(arg docker)"/>
+
+    <node name="ekf_input_recorder" pkg="rosbag" type="record" args="
+                                                            /nexus/joint_states
+                                                            /nexus/cmd_vel
+                                                            /tf_static
+                                                            /tf
+
+                                                            /nexus/gps_position
+                                                            /nexus/gps_position/3d
+                                                            /nexus/odometry/filtered
+
+                                                            /nexus/rtabmap/odom
+
+                                                           -O $(arg output_location)"/>
+</launch>
+

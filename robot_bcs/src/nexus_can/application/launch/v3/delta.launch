@@ -1,0 +1,224 @@
+<launch>
+    
+    <arg name="node_name" default="can_delta"/>
+
+    <arg name="num_trajectory_controllers" default="3"/>
+
+    <arg name="loop_rate" default="20"/>
+    
+    <rosparam param="codian_wall_map">
+        "left_delta_base_frame": 0.88
+        "right_delta_base_frame": -0.88
+    </rosparam>
+
+    <arg name="pid_configurator" default="False"/>
+
+    <arg name="print_gripper_feedback" default="False"/>
+
+    <arg name="node_type"        default="kacanopen_application_pid_configurator_node" if="$(arg pid_configurator)" />
+    <arg name="node_type"        default="kacanopen_application_ros_frontend_node" unless="$(arg pid_configurator)" />
+
+    <arg name="read_encoder_health" default="False"/>
+    <arg name="read_sin_cos_levels" default="False"/>
+    <arg name="read_encoder_frequency" default="0.05"/>
+    <arg name="retrieve_current_data" default="False"/>
+    <arg name="retrieve_dc_bus_voltage_data" default="False"/>
+
+    <arg name="amc_exclusions" default="[]"/>
+
+    <arg name="homing_value_node_1" />
+    <arg name="homing_value_node_2" />
+    <arg name="homing_value_node_3" />
+    <arg name="homing_value_node_4" />
+    <arg name="homing_value_node_5" />
+    <arg name="homing_value_node_6" />
+    <arg name="homing_value_node_7" />
+    <arg name="homing_value_node_8" />
+    <arg name="homing_value_node_9" />
+    <arg name="homing_value_node_10" />
+    <arg name="homing_value_node_11" />
+    <arg name="homing_value_node_12" />
+
+    <arg name="disable_position_following_error" default="True"/>
+
+    <!--launch-prefix="valgrind"-->
+    <!--launch-prefix="gdb -ex runargs"-->
+    <node ns="nexus" name="$(arg node_name)" type="$(arg node_type)" pkg="nexus_can" output="screen" >
+
+        <rosparam param="pid_node_id_list">[5,6,7]</rosparam>
+        
+        <remap from="sync_toggle" to="sync_toggle_rcs"/>
+        <remap from="initialize_motor_group" to="initialize_motor_group_rcs"/>
+        <remap from="kill_node_group" to="kill_node_group_rcs"/>
+        <remap from="halt_node_group" to="halt_node_group_rcs"/>
+        <remap from="kill_node" to="kill_node_rcs"/>
+        <remap from="retreive_value" to="retreive_value_rcs"/>
+        <remap from="set_value" to="set_value_rcs"/>
+        <remap from="save_value" to="save_value_rcs"/>
+
+        <param name="print_gripper_feedback" value="$(arg print_gripper_feedback)"/>
+        <param name="loop_rate" value="$(arg loop_rate)"/>
+        <param name="busname" value="canfast"/>
+        <param name="baudrate" value="1M"/>
+ 
+        <param name="num_trajectory_controllers" value="$(arg num_trajectory_controllers)"/>
+        <param name="amc_eds_path" value="$(find nexus_can)/eds/AMC_Digiflex_1.0.10.eds"/>
+
+        <param name="using_sevcon" value="False"/>
+        <param name="using_amc" value="True"/>
+        <param name="using_steering_linak" value="False"/>
+        <param name="using_height_linak" value="False"/>
+        
+        <param name="read_encoder_health" value="$(arg read_encoder_health)"/>
+        <param name="read_sin_cos_levels" value="$(arg read_sin_cos_levels)"/>
+        <param name="read_encoder_frequency" value="$(arg read_encoder_frequency)"/>
+
+        <param name="disable_position_following_error" value="$(arg disable_position_following_error)"/>
+
+        <rosparam param="exclusion_list" subst_value="true">$(arg amc_exclusions)</rosparam>
+    
+        <rosparam param="profile_map">
+            "1": 7
+            "2": 7
+            "3": 7
+            "4": 7
+
+            "5": 7
+            "6": 7
+            "7": 7
+            "8": 7
+
+            "9": 7
+            "10": 7
+            "11": 7
+            "12": 7
+        </rosparam>
+
+        <rosparam param="gear_map">
+            "1": 31
+            "2": 35
+            "3": 31
+            "4": 10
+
+            "5": 31
+            "6": 35
+            "7": 31
+            "8": 10
+
+            "9": 31
+            "10": 35
+            "11": 31
+            "12": 10
+        </rosparam>
+
+        <rosparam param="polarity_map"> 
+            "1": false
+            "2": true
+            "3": true
+            "4": true
+
+            "5": false
+            "6": true
+            "7": true
+            "8": true
+
+            "9": false
+            "10": true
+            "11": true
+            "12": true
+        </rosparam>
+
+        <rosparam param="trajectory_index_map_0">
+            "1": 2
+            "2": 0
+            "3": 1
+            "4": 3
+        </rosparam>
+
+        <rosparam param="trajectory_index_map_1">
+            "5": 2
+            "6": 0
+            "7": 1
+            "8": 3
+        </rosparam>
+
+        <rosparam param="trajectory_index_map_2">
+            "9": 2
+            "10": 0
+            "11": 1
+            "12": 3
+        </rosparam>
+
+        <rosparam param="delta_frame_name_list">["left_delta_base_frame", "mid_delta_base_frame", "right_delta_base_frame"]</rosparam>
+        <rosparam param="delta_ee_name_list">["left_delta_end_effector", "mid_delta_end_effector", "right_delta_end_effector"]</rosparam>
+        
+        <rosparam param="delta_topic_prefix">
+            "left_delta_base_frame": "left_delta"
+            "mid_delta_base_frame": "mid_delta"
+            "right_delta_base_frame": "right_delta"
+        </rosparam>
+
+        <rosparam param="gripper_topic_prefix">
+            "left_delta_base_frame": "left"
+            "mid_delta_base_frame": "mid"
+            "right_delta_base_frame": "right"
+        </rosparam>
+
+        <rosparam param="homing_map" subst_value="true"> 
+            "1": $(arg homing_value_node_1)
+            "2": $(arg homing_value_node_2)
+            "3": $(arg homing_value_node_3)
+            "4": $(arg homing_value_node_4)
+        
+            "5": $(arg homing_value_node_5) 
+            "6": $(arg homing_value_node_6)   
+            "7": $(arg homing_value_node_7)  
+            "8": $(arg homing_value_node_8)  
+            
+            "9": $(arg homing_value_node_9) 
+            "10": $(arg homing_value_node_10) 
+            "11": $(arg homing_value_node_11) 
+            "12": $(arg homing_value_node_12)  
+        </rosparam>
+        
+        <rosparam param="controller_map">
+            "1": "AMC"
+            "2": "AMC"
+            "3": "AMC"
+            "4": "AMC"
+
+            "5": "AMC"
+            "6": "AMC"
+            "7": "AMC"
+            "8": "AMC"
+            
+            "9": "AMC"
+            "10": "AMC"
+            "11": "AMC"
+            "12": "AMC"
+        </rosparam>
+
+        <rosparam param="delta_name_map">
+            "1": "left_delta"
+            "2": "left_delta"
+            "3": "left_delta"
+            "4": "left_delta"
+
+            "5": "mid_delta"
+            "6": "mid_delta"
+            "7": "mid_delta"
+            "8": "mid_delta"
+            
+            "9": "right_delta"
+            "10": "right_delta"
+            "11": "right_delta"
+            "12": "right_delta"
+        </rosparam>
+
+        <param name="retrieve_current_data" value="$(arg retrieve_current_data)"/>
+        <param name="retrieve_dc_bus_voltage_data" value="$(arg retrieve_dc_bus_voltage_data)"/>
+        
+    </node>
+
+</launch>
+

@@ -1,0 +1,16 @@
+<launch>
+    <node ns="nexus" name="thin_plotter" pkg="nexus_controllers" type="plot-graph-crop-thin.py" output="screen">
+        <remap from="mid_landmark_topic" to="landmarks/mid/crop"/>
+        <remap from="mid_crop_targets_topic" to="target_crops/mid"/>
+        <remap from="mid_outofframe_topic" to="outofframe_landmarks/mid/crop"/>
+
+        <remap from="left_landmark_topic" to="landmarks/left/crop"/>
+        <remap from="left_crop_targets_topic" to="target_crops/left"/>
+        <remap from="left_outofframe_topic" to="outofframe_landmarks/left/crop"/>
+        
+        <remap from="right_landmark_topic" to="landmarks/right/crop"/>
+        <remap from="right_crop_targets_topic" to="target_crops/right"/>
+        <remap from="right_outofframe_topic" to="outofframe_landmarks/right/crop"/>
+        
+    </node>
+</launch>

@@ -1,0 +1,47 @@
+<launch>
+    <arg name="using_steering_linak" default="True"/>
+    <arg name="using_sevcon" default="True"/>
+    <arg name="using_amc" default="True"/>
+    <arg name="using_height_linak" default="True"/>
+
+    <arg name="delta_left_active" default="True"/>
+    <arg name="delta_mid_active" default="True"/>
+    <arg name="delta_right_active" default="True"/>
+
+    <arg name="enable_air_compressor" default="True"/>
+    <arg name="turn_on_lights" default="False"/>
+
+    <arg name="enable_amc" default="True"/>
+    <arg name="bringup_trajectory_controllers" default="True"/>
+
+    <param name="delta_left_active" value="$(arg delta_left_active)"/>
+    <param name="delta_mid_active" value="$(arg delta_mid_active)"/>
+    <param name="delta_right_active" value="$(arg delta_right_active)"/>
+
+    <param name="using_steering_linak" value="$(arg using_steering_linak)"/>
+    <param name="using_sevcon" value="$(arg using_sevcon)"/>
+    <param name="using_amc" value="$(arg using_amc)"/>
+    <param name="using_height_linak" value="$(arg using_height_linak)"/>
+
+    <arg name="disengage_delta_brakes" default="False"/>
+    <arg name="auto_start" default="False"/>
+    
+    <arg name="initialize_can" default="True"/>
+    <arg name="read_and_filter" default="True"/>
+    <arg name="ignore_battery_level" default="False"/>
+    
+    <node ns="nexus" name="plc_node" pkg="nexus_state_machine" type="main" output="screen">
+        <param name="enable_air_compressor" value="$(arg enable_air_compressor)"/>
+        <param name="turn_on_lights" value="$(arg turn_on_lights)"/>
+        <param name="enable_amc" value="$(arg enable_amc)"/>
+        <param name="bringup_trajectory_controllers" value="$(arg bringup_trajectory_controllers)"/>
+        <param name="disengage_delta_brakes" value="$(arg disengage_delta_brakes)"/>
+        <param name="auto_start" value="$(arg auto_start)"/>
+        <param name="initialize_can" value="$(arg initialize_can)"/>
+        <param name="ignore_battery_level" value="$(arg ignore_battery_level)"/>
+        <param name="read_and_filter" value="$(arg read_and_filter)"/>
+    </node>
+
+    <include file="$(find nexus_delta_setter)/launch/delta_setter.launch"/>
+    
+</launch>

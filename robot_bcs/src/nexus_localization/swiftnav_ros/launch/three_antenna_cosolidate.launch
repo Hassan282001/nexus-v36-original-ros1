@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="broadcast_transform" default="False"/>
+  <arg name="relative" default="False"/>
+  <arg name="use_covariance_message" default="False"/>
+  
+  <node ns="nexus" name="three_antenna_gps" pkg="swiftnav_ros" type="three_antenna_gps_node" output="screen">
+    <param name="broadcast_transform" value="$(arg broadcast_transform)"/>
+    <param name="relative" value="$(arg relative)"/>
+    <param name="use_covariance_message" value="$(arg use_covariance_message)"/>
+    <remap from="gps_position" to="gps_position/3d"/>
+    <remap from="gps_front" to="gps_position/3d/front"/>
+    <remap from="gps_back" to="gps_position/3d/back"/>
+  </node>
+</launch>

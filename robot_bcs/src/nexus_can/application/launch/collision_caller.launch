@@ -1,0 +1,84 @@
+<launch>
+
+    <arg name="max_vel" default="5"/>
+    <arg name="max_acc" default="15"/>
+    <arg name="constant_time" default="True"/>
+    <arg name="time" default="2.0"/>
+    <arg name="x1" default="0.0"/>
+    <arg name="y1" default="0.0"/>
+    <arg name="z1" default="-0.6"/>
+    <arg name="th1" default="0.0"/>
+    <arg name="sc1" default="0.0"/>
+
+    <arg name="x2" default="0.0"/>
+    <arg name="y2" default="0.0"/>
+    <arg name="z2" default="-0.6"/>
+    <arg name="th2" default="0.0"/>
+    <arg name="sc2" default="0.0"/>
+
+    <arg name="x3" default="0.0"/>
+    <arg name="y3" default="0.0"/>
+    <arg name="z3" default="-0.6"/>
+    <arg name="th3" default="0.0"/>
+    <arg name="sc3" default="0.0"/>
+
+    <arg name="resolution" default="15"/>
+    <arg name="parabolic_offset" default="0.05"/>
+    <arg name="gripper_pad" default="0.5"/>
+    <arg name="gripper_target" default="0.0"/>
+    <arg name="projection_time" default="0.2"/>
+    <arg name="exhaustive_debug" default="false"/>
+    <arg name="dry_run" default="True"/>
+    <arg name="profile" default="straight"/>
+    <arg name="sequence" default="move"/>
+    <arg name="user_input" default="True"/>
+    <arg name="left" default="False"/>
+    <arg name="mid" default="False"/>
+    <arg name="right" default="False"/>
+    
+    <arg name="collision_avoidance" default="True"/>
+
+    <node ns="nexus" name="multi_robot_caller" type="kacanopen_application_multi_robot_caller" pkg="nexus_can" output="screen">
+
+        <param name="max_vel" value="$(arg max_vel)"/>
+        <param name="max_acc" value="$(arg max_acc)"/>
+        <param name="constant_time" value="$(arg constant_time)"/>
+        <param name="time" value="$(arg time)"/>
+        <param name="x1" value="$(arg x1)"/>
+        <param name="y1" value="$(arg y1)"/>
+        <param name="z1" value="$(arg z1)"/>
+        <param name="th1" value="$(arg th1)"/>
+        <param name="sc1" value="$(arg sc1)"/>
+
+        <param name="x2" value="$(arg x2)"/>
+        <param name="y2" value="$(arg y2)"/>
+        <param name="z2" value="$(arg z2)"/>
+        <param name="th2" value="$(arg th2)"/>
+        <param name="sc2" value="$(arg sc2)"/>
+        
+        <param name="x3" value="$(arg x3)"/>
+        <param name="y3" value="$(arg y3)"/>
+        <param name="z3" value="$(arg z3)"/>
+        <param name="th3" value="$(arg th3)"/>
+        <param name="sc3" value="$(arg sc3)"/>
+        
+        <param name="parabolic_offset" value="$(arg parabolic_offset)"/>
+        <param name="gripper_pad" value="$(arg gripper_pad)"/>
+        <param name="gripper_target" value="$(arg gripper_target)"/>
+        <param name="resolution" value="$(arg resolution)"/>
+        <param name="projection_time" value="$(arg projection_time)"/>
+        <param name="exhaustive_debug" value="$(arg exhaustive_debug)"/>
+        <param name="dry_run" value="$(arg dry_run)"/>
+        <param name="profile" value="$(arg profile)"/>
+        <param name="user_input" value="$(arg user_input)"/>
+        <param name="sequence" value="$(arg sequence)"/>
+
+        <param name="left" value="$(arg left)"/>
+        <param name="mid" value="$(arg mid)"/>
+        <param name="right" value="$(arg right)"/>
+
+        <param name="collision_avoidance" value="$(arg collision_avoidance)"/>
+    
+    </node>
+
+</launch>

@@ -1,0 +1,42 @@
+<launch>
+
+    <arg name="docker" default="True"/>
+    <arg name="output_location" default="/microstrain_output.bag" if="$(arg docker)"/>
+    <arg name="output_location" default="$(find nexus_record)/bags/microstrain_output.bag" unless="$(arg docker)"/>
+
+    <node name="microstrain_output_recorder" pkg="rosbag" type="record" args="
+
+                                                                        /nexus/gnss1/aiding_status
+                                                                        /nexus/gnss1/fix 
+                                                                        /nexus/gnss1/fix_info
+                                                                        /nexus/gnss1/odom
+                                                                        /nexus/gnss1/rf_error_detection
+                                                                        /nexus/gnss1/sbas_info
+                                                                        /nexus/gnss1/time_ref
+                                                                        /nexus/gnss2/aiding_status
+                                                                        /nexus/gnss2/fix
+                                                                        /nexus/gnss2/fix_info
+                                                                        /nexus/gnss2/odom
+                                                                        /nexus/gnss2/rf_error_detection
+                                                                        /nexus/gnss2/sbas_info
+                                                                        /nexus/gnss2/time_ref
+                                                                        /nexus/gps_corr
+                                                                        /nexus/imu/data
+                                                                        /nexus/imu/overrange_status
+                                                                        /nexus/mag
+                                                                        /nexus/nav/aiding_summary
+                                                                        /nexus/nav/dual_antenna_status
+                                                                        /nexus/nav/filtered_imu/data
+                                                                        /nexus/nav/heading
+                                                                        /nexus/nav/odom
+                                                                        /nexus/nav/relative_pos/odom
+                                                                        /nexus/nav/status
+                                                                        /nexus/microstrain_pose
+                                                                        /tf
+                                                                        /ntrip_client/rtcm
+                                                                        /ntrip_client/nmea 
+                                                                        /nexus/cmd_vel
+                                                                        
+                                                                        -O
+                                                                        $(arg output_location)"/>
+</launch>

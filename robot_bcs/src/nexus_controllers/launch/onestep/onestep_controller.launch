@@ -1,0 +1,185 @@
+<launch>
+    <arg name="robot_name"/>
+
+    <arg name="user_input" default="False"/>
+    <arg name="use_gripper" default="False"/>
+    <arg name="padding_time" default="0.0"/>
+    <arg name="projection_time" default="0.03"/>
+
+    <arg name="max_acceleration" default="35.0"/>
+    <arg name="bag_test_mode" default="False"/>
+    <arg name="exhaustive_debug" default="False"/>
+    <arg name="debug" default="False"/>
+    <arg name="paused" default="True"/>
+    <arg name="wait_time_thread_pad" default="0.0"/>
+    <arg name="path_to_duration_file" default="$(find nexus_controllers)/durations/$(arg robot_name)_delta_duration_file.txt"/>
+    <arg name="write_duration_to_file" default="False"/>
+    <arg name="project_time" default="True"/>
+    <arg name="pick_on_loop" default="False"/>
+
+    <arg name="rest_max_acceleration" default="25"/>
+
+    <arg name="gripper_optimization" default="False"/>
+    <arg name="max_gripper_acceleration" default="300"/>
+    <arg name="gripper_length" default="0.03"/>
+    <arg name="gripper_width" default="0.01"/>
+    <arg name="go_up_height_z" default="0.08"/>
+    <arg name="use_blow" default="False"/>
+    <arg name="blow_time" default="0.35"/>
+    <arg name="ignore_twist_state" default="False"/>
+    <arg name="user_pass_idle" default="True"/>
+    <arg name="odom_topic" default="odometry/filtered"/>
+    <arg name="sample_random" default="false"/>
+    
+    <arg name="publish_termination_time" default="False"/>
+    <arg name="use_average_velocity_projection" default="True"/>
+    <arg name="use_velocity_buffer" default="False"/>
+
+    <arg name="velocity_project_setting" default="v_except_z"/>
+    
+    <arg name="gripper_optimize_rotation" default="True"/>
+    <arg name="dry_run" default="false"/>
+    
+    <arg name="time_gripper_offset" default="0.1"/>
+    <arg name="time_blow_offset" default="0.05"/>
+    
+    <arg name="publish_statistics" default="False"/>
+    <arg name="drop_along" default="False"/>
+    <arg name="sim_mode" default="False"/>
+    <arg name="predict_trajectory_times" default="False"/>
+
+    <arg name="exhaustive_debug_time_projector" default="False"/>
+    
+    <arg name="rest_position_x" default="0.0"/>
+    <arg name="rest_position_y" default="0.0"/>
+    <arg name="duration_from_file" default="False"/>
+    <arg name="duration_file_folder" default="$(find nexus_controllers)/config"/>
+    <arg name="rest_position_z" default="-0.58"/>
+    
+    <arg name="overhead_landmark_pose_weed_topic" default="$(arg robot_name)_delta_weed_landmarks" />
+    <arg name="overhead_landmark_pose_crop_topic" default="$(arg robot_name)_delta_crop_landmarks" />
+    
+    <arg name="thinning" default="False"/>
+    <arg name="time_open_offset" default="0.1"/>
+        
+    <node ns="nexus" name="$(arg robot_name)_delta_onestep_controller" pkg="nexus_controllers" type="onestep_controller_node" output="screen">
+        <param name="robot_name" value="$(arg robot_name)"/>
+        
+        <remap from="delta_weed_abandoned" to="$(arg robot_name)_delta_weed_abandoned"/>
+        <remap from="collision_weed_error" to="$(arg robot_name)_collision_weed_error"/>
+        <remap from="delta_weed_error" to="$(arg robot_name)_delta_weed_error"/>
+        <remap from="delta_weed_attempted" to="$(arg robot_name)_delta_weed_attempted"/>
+        <remap from="delta_weed_commanded" to="$(arg robot_name)_delta_weed_commanded"/>
+
+        <remap from="delta_crop_abandoned" to="$(arg robot_name)_delta_crop_abandoned"/>
+        <remap from="collision_crop_error" to="$(arg robot_name)_collision_crop_error"/>
+        <remap from="delta_crop_error" to="$(arg robot_name)_delta_crop_error"/>
+        <remap from="delta_crop_attempted" to="$(arg robot_name)_delta_crop_attempted"/>
+        <remap from="delta_crop_commanded" to="$(arg robot_name)_delta_crop_commanded"/>
+
+        <remap from="trajectory_action" to="$(arg robot_name)_delta_base_frame_trajectory_action" />
+        <remap from="gripper_action" to="$(arg robot_name)_gripper_action" />
+        <remap from="blow_action" to="$(arg robot_name)_blow_action" />
+        <remap from="pause_robot_interface" to="pause_robot_interface_$(arg robot_name)_delta"/>
+
+        <remap from="delta_topic" to="$(arg robot_name)_delta_delta_pose"/>
+        <remap from="viz_one_step_target" to="$(arg robot_name)_delta_viz_one_step_target"/>
+        <remap from="pause_weeding" to="$(arg robot_name)_delta_pause_weeding"/>
+        <remap from="reset_previous_point_checker" to="$(arg robot_name)_reset_previous_point_checker"/>
+        <remap from="state_topic" to="$(arg robot_name)_controller_state"/>
+        <remap from="full_state_topic" to="$(arg robot_name)_full_controller_state"/>
+        <remap from="controller_error_topic" to="$(arg robot_name)_error_text"/>
+        
+        <remap from="gripper_optimize" to="gripper_optimize_$(arg robot_name)"/>
+        <remap from="pick_time_topic" to="pick_time_$(arg robot_name)"/>
+
+        <param name="pick_on_loop" value="$(arg pick_on_loop)"/>
+        
+        <param name="gripper_length" value="$(arg gripper_length)"/>
+        <param name="visualize_target" value="False"/>
+
+        <param name="delta_frame_name" value="$(arg robot_name)_delta_base_frame"/>
+        <param name="delta_ee_name" value="$(arg robot_name)_delta_end_effector"/>
+        <param name="delta_gripper_frame" value="$(arg robot_name)_delta_gripper_frame"/>
+        
+        <remap from="overhead_landmark_pose_weed_topic" to="$(arg overhead_landmark_pose_weed_topic)"/>
+        <remap from="overhead_landmark_pose_crop_topic" to="$(arg overhead_landmark_pose_crop_topic)"/>
+
+        <remap from="odom_topic" to="$(arg odom_topic)"/>
+
+        <param name="project_time" value="$(arg project_time)"/>
+        
+        <param name="user_input" value="$(arg user_input)"/>          
+
+        <param name="padding_time" value="$(arg padding_time)"/>
+        <param name="use_gripper" value="$(arg use_gripper)"/>
+        <param name="projection_time" value="$(arg projection_time)"/>            
+
+        <param name="max_acceleration" value="$(arg max_acceleration)"/>
+        <param name="rest_max_acceleration" value="$(arg rest_max_acceleration)"/>
+        <param name="max_gripper_acceleration" value="$(arg max_gripper_acceleration)"/>
+        
+        <param name="bag_test_mode" value="$(arg bag_test_mode)"/>
+        <param name="exhaustive_debug" value="$(arg exhaustive_debug)"/>
+        <param name="debug" value="$(arg debug)"/>
+        <param name="weeding_paused" value="$(arg paused)"/>
+        
+        <param name="wait_time_thread_pad" value="$(arg wait_time_thread_pad)"/>
+        
+        <param name="path_to_duration_file" value="$(arg path_to_duration_file)"/>
+        <param name="write_duration_to_file" value="$(arg write_duration_to_file)"/>
+        
+        <param name="gripper_optimization" value="$(arg gripper_optimization)"/>
+
+        <param name="go_up_height_z" value="$(arg go_up_height_z)"/>
+
+        <param name="max_parabolic_offset" value="0.075"/>
+        <param name="use_blow" value="$(arg use_blow)"/>
+        <param name="blow_time" value="$(arg blow_time)"/>
+
+        <param name="ignore_twist_state" value="$(arg ignore_twist_state)"/>
+        <param name="user_pass_idle" value="$(arg user_pass_idle)"/>
+        <param name="publish_termination_time" value="$(arg publish_termination_time)"/>
+
+        <param name="sample_random" value="$(arg sample_random)"/>
+        <param name="use_average_velocity_projection" value="$(arg use_average_velocity_projection)"/>
+        <param name="use_velocity_buffer" value="$(arg use_velocity_buffer)"/>
+        <param name="velocity_project_setting" value="$(arg velocity_project_setting)"/>
+
+        <param name="gripper_optimize_rotation" value="$(arg gripper_optimize_rotation)"/>
+
+        <param name="dry_run" value="$(arg dry_run)"/>
+        <param name="time_gripper_offset" value="$(arg time_gripper_offset)"/>
+        <param name="time_blow_offset" value="$(arg time_blow_offset)"/>
+        <param name="time_open_offset" value="$(arg time_open_offset)"/>
+
+        <param name="publish_statistics" value="$(arg publish_statistics)"/>    
+        <param name="drop_along" value="$(arg drop_along)"/>
+        <param name="sim_mode" value="$(arg sim_mode)"/>
+        <param name="predict_trajectory_times" value="$(arg predict_trajectory_times)"/>
+        <param name="exhaustive_debug_time_projector" value="$(arg exhaustive_debug_time_projector)"/>
+
+        <param name="rest_position_x" value="$(arg rest_position_x)"/>
+        <param name="rest_position_y" value="$(arg rest_position_y)"/>
+
+        <param name="duration_from_file" value="$(arg duration_from_file)"/>
+        <param name="duration_file_folder" value="$(arg duration_file_folder)"/>
+        <param name="rest_position_z" value="$(arg rest_position_z)"/>
+
+        
+    </node>
+
+
+
+    <group if="$(arg gripper_optimization)">
+        <node ns="nexus" name="grip_opt_$(arg robot_name)" type="gripper_optimization.py" pkg="nexus_gripper_optimization" output="screen">
+            <param name="visualize" value="False"/>
+            <remap from="gripper_optimize" to="gripper_optimize_$(arg robot_name)"/>
+            <param name="include_rotation" value="True"/>
+            <param name="grip_length" value="$(arg gripper_length)"/>
+            <param name="grip_width_max" value="$(arg gripper_width)"/>
+            <param name="grip_width_min" value="$(arg gripper_width)"/>
+
+        </node>
+    </group>
+</launch>

@@ -1,0 +1,46 @@
+<launch>
+
+    <arg name="rgb_image" default="mid_overhead/color/image_raw"/>
+    <arg name="depth_image" default="mid_overhead/aligned_depth_to_color/image_raw"/>
+    <arg name="camera_info_topic" default="mid_overhead/color/camera_info"/>
+    <arg name="publish_tf" default="False"/>
+    <arg name="output" default="screen"/>    
+                
+    <node ns="nexus" name="rtabmap_vo" pkg="rtabmap_odom" type="rgbd_odometry" output="$(arg output)" clear_params="true">
+        <remap from="odom" to="rtabmap/odom"/>
+        <remap from="depth/image" to="$(arg depth_image)"/>
+        <remap from="rgb/camera_info" to="$(arg camera_info_topic)"/>
+        <remap from="rgb/image" to="$(arg rgb_image)"/>
+
+        <param name="rgb/image_transport" value="compressed"/>
+
+        <param name="frame_id" value="base_footprint"/>
+        <param name="odom_frame_id" value="odom"/>
+        <param name="queue_size" value="20"/>
+        <param name="approx_sync" value="False"/>
+        <param name="publish_tf" value="$(arg publish_tf)"/>
+
+        <param name="Odom/ResetCountdown"         type="string"  value="1"/> <!--reset odom after 1 failed image-->
+
+        <!--        
+        <param name="Vis/CorType" type="string" value="1"/>
+        <param name="Odom/Strategy"            type="string" value="1"/> 
+        
+        <param name="Odom/FilteringStrategy"         type="string"  value="1"/>
+        <param name="Odom/GuessSmoothingDelay"  type="string"  value="3"/>
+        <param name="Odom/Strategy"            type="string" value="0"/> 
+        <param name="Vis/CorType" type="string" value="1"/>
+        -->
+
+        
+    </node>
+
+    <arg name="record" default="False"/>
+    <arg name="docker" default="True"/>
+    <group if="$(arg record)">
+        <include file="$(find nexus_record)/launch/record_rtab_output.launch">
+            <arg name="docker" value="$(arg docker)"/>
+        </include>
+    </group>
+
+</launch>

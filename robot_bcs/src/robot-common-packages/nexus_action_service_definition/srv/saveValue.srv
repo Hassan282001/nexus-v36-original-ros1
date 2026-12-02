@@ -1,0 +1,4 @@
+string controller
+uint8 node_id
+---
+bool res

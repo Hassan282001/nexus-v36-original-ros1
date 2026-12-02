@@ -1,0 +1,43 @@
+<launch>
+    <arg name="twod_mode" default="False"/>
+
+    <group if="$(arg twod_mode)">
+
+        <include file="$(find swiftnav_ros)/launch/two_antenna_consolidate.launch">
+            <arg name="relative" value="True"/>
+        </include>
+        
+    </group>
+
+    <group unless="$(arg twod_mode)">
+    
+        <include file="$(find swiftnav_ros)/launch/three_antenna_cosolidate.launch">
+            <arg name="relative" value="True"/>
+        </include>
+    
+    </group>
+
+    <include file="$(find nexus_launch)/launch/bringup/bringup_rtabmap_vo.launch"/>
+    
+    <include file="$(find nexus_static_transforms)/launch/V31/tf_tree_v31.launch">
+        <arg name="bed_height" value="3"/>
+    </include>
+
+    <include file="$(find nexus_robot_localization)/launch/vo_gps_wheel.launch">
+        <arg name="twod_mode" value="$(arg twod_mode)"/>
+    </include>
+
+    <include file="$(find nexus_base_controller)/launch/base_controller.launch">
+        <arg name="joint_states_topic" value="joint_state"/>
+    </include>
+
+    <arg name="rviz" default="true"/>
+
+    <group if="$(arg rviz)">
+
+        <arg default="/home/jad/Documents/recordings/ekf_exp/ekf.rviz" name="rvizconfig"/>
+        <node name="rviz" pkg="rviz" required="true" type="rviz" args="-d $(arg rvizconfig)" />
+        
+    </group>
+    
+</launch>

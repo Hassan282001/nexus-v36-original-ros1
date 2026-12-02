@@ -1,0 +1,21 @@
+<launch>
+    
+    <arg name="max_bed_height" default="9"/>
+    <arg name="bed_height" default="6"/>
+    <arg name="bed_frame_movement_wait_time" default="10"/>
+    <arg name="is_manual_collecting" default="False"/>
+
+    <node ns="nexus" name="frame_height_server" pkg="nexus_frame_height" type="frame_height_server.py" output="screen">
+        <param name="max_bed_height" value="$(arg max_bed_height)"/>
+        <param name="bed_height" value="$(arg bed_height)"/>
+    </node>
+    
+    <node ns="nexus" name="frame_height_caller" pkg="nexus_frame_height" type="frame_height_caller.py" output="screen">
+        <param name="bed_frame_movement_wait_time" value="$(arg bed_frame_movement_wait_time)"/>
+        <param name="is_manual_collecting" value="$(arg is_manual_collecting)"/>
+    </node>
+    
+    <node ns="nexus" name="weeding_manager" pkg="nexus_frame_height" type="weeding_manager.py" output="screen">
+    </node>
+
+</launch>

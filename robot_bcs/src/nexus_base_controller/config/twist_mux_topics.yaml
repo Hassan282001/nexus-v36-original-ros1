@@ -1,0 +1,27 @@
+topics:
+-
+  name    : keyboard
+  topic   : key_vel
+  timeout : 0.5
+  priority: 100
+-
+  name    : nexus_waypoint_follow
+  topic   : waypoint_follow_vel
+  timeout : 0.5
+  priority: 90
+-
+  name    : pause_server
+  topic   : pause_server_cmd_vel
+  timeout : 0.5
+  priority: 95
+-
+  name    : frame_height_server
+  topic   : frame_height_server_cmd_vel
+  timeout : 0.5
+  priority: 105
+-
+  name    : telephone
+  topic   : telephone_vel
+  timeout : 0.5
+  priority: 105
+

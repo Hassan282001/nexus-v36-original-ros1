@@ -1,0 +1,94 @@
+version: "3.8"
+#
+# Environment Variables:
+#    -NEXUS_REGISTRY_URL: 
+#         Nexus Private Docker Registry URL (e.g. registry.digitalocean.com/nexus-robotics).
+#    -TAG: 
+#         Refers to the BCS docker image tag.
+#
+services:
+  
+  # 
+  # Compile (only) the BCS repository.
+  #
+  compile:
+    image: "${NEXUS_REGISTRY_URL:?err}/robot/cs/build:${CS_BUILD_TAG:-latest}"
+    volumes:
+      - .:/work
+    tty: true
+    stdin_open: true
+    working_dir: /work
+    command: "build-wrapper-linux-x86-64 --out-dir bw-output catkin_make -j${BCS_BUILD_CORES:-3}"
+
+  #
+  # Clean compiled artifacts.
+  #
+  clean:
+    image: "${NEXUS_REGISTRY_URL:?err}/robot/cs/build:${CS_BUILD_TAG:-latest}"
+    volumes:
+      - .:/work
+    tty: true
+    stdin_open: true
+    working_dir: /work
+    command: "catkin_make clean -j${BCS_BUILD_CORES:-3}"
+
+  # 
+  # Build the image.
+  #
+  build:
+    image: "${NEXUS_REGISTRY_URL:?err}/robot/bcs:${BCS_TAG:-latest}"
+    build:
+      args:
+        NEXUS_REGISTRY_URL: ${NEXUS_REGISTRY_URL:?err}
+        CS_CORE_TAG: ${CS_CORE_TAG:-latest}
+      context: .
+    tty: true
+    network_mode: host
+    stdin_open: true
+
+  # 
+  # Run BCS Container.
+  #
+  bcs:
+    image: "${NEXUS_REGISTRY_URL:?err}/robot/bcs:${BCS_TAG:-latest}"
+    volumes:
+      - .:/work
+    environment: 
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - ROS_IP=$ROS_IP
+    tty: true
+    working_dir: /work
+    command: bash -c 'echo source /work/devel/setup.bash >> ~/.bashrc; bash'
+    network_mode: host
+    stdin_open: true
+
+  # 
+  # Run RCS Container.
+  #
+  rcs:
+    image: "${NEXUS_REGISTRY_URL:?err}/robot/bcs:${BCS_TAG:-latest}"
+    volumes:
+      - .:/work
+    environment: 
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - ROS_IP=$ROS_IP
+    tty: true
+    working_dir: /work
+    command: bash -c 'echo source /work/devel/setup.bash >> ~/.bashrc; bash'
+    network_mode: host
+    stdin_open: true
+    privileged: true
+
+  local:
+    image: "${NEXUS_REGISTRY_URL:?err}/robot/bcs:${BCS_TAG:-latest}"
+    volumes:
+      - .:/work
+    environment:
+      - ROS_MASTER_URI=$ROS_MASTER_URI
+      - ROS_IP=127.0.0.1
+    tty: true
+    working_dir: /work
+    command: bash -c 'echo source /work/devel/setup.bash >> ~/.bashrc; bash'
+    network_mode: host
+    stdin_open: true
+

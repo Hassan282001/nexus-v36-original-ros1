@@ -1,0 +1,9 @@
+# Definition of the goal
+bool go_to_max
+---
+# Definition of the result
+bool success
+string message
+---
+# Definition of the feedback
+# In this case, no feedback is needed

@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<launch>
+
+    <arg name="disable_pause_gps" default="False"/>
+	<node pkg="swiftnav_ros" name="assign_ports" type="assign_ports_3d.py" output="screen"/>
+    
+	<include file="$(find swiftnav_ros)/launch/gps_position.launch">
+        <arg name="node_name" default="swiftnav_position_node_1"/>
+        <arg name="port" default="/tmp/virtualcom0"/>
+        <arg name="disable_pause_gps" value="$(arg disable_pause_gps)"/>
+        <arg name="gps_topic" default="gps_mid/rtkfix"/>
+        <arg name="llh_topic" default="gps_mid/fix"/>
+        <arg name="gps_cov_topic" default="gps_mid/cov"/>
+        <arg name="imu_topic" default="gps_mid/imu"/>
+        <arg name="rtk_status_topic" default="gps_mid/rtk/status"/>
+        <arg name="pause_robot_interface_gps" default="pause_robot_interface_gps_mid"/>
+        
+    </include>
+
+    <include file="$(find swiftnav_ros)/launch/gps_position.launch">
+        <arg name="node_name" default="swiftnav_position_node_2"/>
+        <arg name="port" default="/tmp/virtualcom1"/>
+        
+        <arg name="disable_pause_gps" value="$(arg disable_pause_gps)"/>
+        <arg name="gps_topic" default="gps_left/rtkfix"/>
+        <arg name="llh_topic" default="gps_left/fix"/>
+        <arg name="gps_cov_topic" default="gps_left/cov"/>
+        <arg name="imu_topic" default="gps_left/imu"/>
+        <arg name="rtk_status_topic" default="gps_left/rtk/status"/>
+        <arg name="pause_robot_interface_gps" default="pause_robot_interface_gps_left"/>
+        
+    </include>
+
+    <include file="$(find swiftnav_ros)/launch/gps_position.launch">
+        <arg name="node_name" default="swiftnav_position_node_3"/>
+        <arg name="port" default="/tmp/virtualcom2"/>
+
+        <arg name="disable_pause_gps" value="$(arg disable_pause_gps)"/>
+        <arg name="gps_topic" default="gps_right/rtkfix"/>
+        <arg name="llh_topic" default="gps_right/fix"/>
+        <arg name="gps_cov_topic" default="gps_right/cov"/>
+        <arg name="imu_topic" default="gps_right/imu"/>
+        <arg name="rtk_status_topic" default="gps_right/rtk/status"/>
+        <arg name="pause_robot_interface_gps" default="pause_robot_interface_gps_right"/>
+
+    </include>
+
+</launch>

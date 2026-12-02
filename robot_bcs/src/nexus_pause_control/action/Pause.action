@@ -1,0 +1,9 @@
+#goal definition
+bool pause
+---
+#result definition
+bool paused
+---
+#feedback
+float32 speed
+

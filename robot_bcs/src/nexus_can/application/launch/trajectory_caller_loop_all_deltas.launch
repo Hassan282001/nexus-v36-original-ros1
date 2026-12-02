@@ -1,0 +1,34 @@
+<launch>
+
+    <arg name="max_acc" default="5"/>
+    <arg name="trigger_gripper" default="False"/>
+    <arg name="use_blow" default="False"/>
+    
+    <include file="$(find nexus_can)/application/launch/trajectory_caller_loop.launch">
+        <arg name="delta_name" value="mid"/>
+        <arg name="twist_x" value="0.05"/>
+        <arg name="max_acc" value="$(arg max_acc)"/>
+        <arg name="profile" value="spline_twist_up"/>
+        <arg name="trigger_gripper" value="$(arg trigger_gripper)"/>
+        <arg name="use_blow" value="$(arg use_blow)"/>
+    </include>
+    
+    <include file="$(find nexus_can)/application/launch/trajectory_caller_loop.launch">
+        <arg name="delta_name" value="left"/>
+        <arg name="twist_x" value="0.05"/>
+        <arg name="max_acc" value="$(arg max_acc)"/>
+        <arg name="profile" value="spline_twist_up"/>
+        <arg name="trigger_gripper" value="$(arg trigger_gripper)"/>
+        <arg name="use_blow" value="$(arg use_blow)"/>
+    </include>
+    
+    <include file="$(find nexus_can)/application/launch/trajectory_caller_loop.launch">
+        <arg name="delta_name" value="right"/>
+        <arg name="twist_x" value="0.05"/>
+        <arg name="max_acc" value="$(arg max_acc)"/>
+        <arg name="profile" value="spline_twist_up"/>
+        <arg name="trigger_gripper" value="$(arg trigger_gripper)"/>
+        <arg name="use_blow" value="$(arg use_blow)"/>
+    </include>
+    
+</launch>

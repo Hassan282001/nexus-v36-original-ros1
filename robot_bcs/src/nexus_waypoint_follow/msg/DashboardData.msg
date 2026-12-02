@@ -1,0 +1,7 @@
+string driveState
+string driveAbortCondition
+int8 currentRow
+bool path_error_state
+bool drive_completed
+int8 path_row_count
+bool exit_crop_row

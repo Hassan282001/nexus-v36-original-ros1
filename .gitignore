@@ -1,0 +1,15 @@
+# build output of the original catkin workspace (never commit)
+robot_bcs/build/
+robot_bcs/devel/
+robot_bcs/bw-output/
+__pycache__/
+*.pyc
+# test data and logs stay on the laptop (~/test_logs)
+*.log
+*.bag
+candump_*
+# editor files
+.vscode/
+.idea/
+*~
+.DS_Store

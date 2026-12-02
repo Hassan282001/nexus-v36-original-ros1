@@ -1,0 +1,3 @@
+<launch>
+    <node ns="nexus" name="home_action_client_node" pkg="nexus_utility" type="home_client.py" output="screen"/>     
+</launch>

@@ -1,0 +1,36 @@
+<launch>
+
+    <arg name="height_min_limit" default="0"/>
+    <arg name="linak_offset_fr" default="0"/>
+    <arg name="linak_offset_fl" default="0"/>
+    <arg name="linak_offset_bl" default="0"/>
+    <arg name="linak_offset_br" default="0"/>
+
+    <arg name="exclusions" default="[]"/>
+
+    <include file="$(find nexus_can)/application/launch/v3/drive.launch">
+        <arg name="node_name" value="bcs_can"/>
+        <arg name="loop_rate" value="20"/>
+        <arg name="height_min_limit" value="$(arg height_min_limit)"/>
+        <arg name="linak_offset_fr" value="$(arg linak_offset_fr)"/>
+        <arg name="linak_offset_fl" value="$(arg linak_offset_fl)"/>
+        <arg name="linak_offset_bl" value="$(arg linak_offset_bl)"/>
+        <arg name="linak_offset_br" value="$(arg linak_offset_br)"/>
+        <arg name="exclusions" value="$(arg exclusions)"/>
+
+    </include>
+
+    <arg name="disable_pause" default="False"/>
+    <arg name="base_controller" default="True"/>
+    <arg name="wheel_increments" default="0"/>
+    <arg name="base_broadcast_transform" default="False"/>
+
+    <include file="$(find nexus_launch)/launch/bcs.launch">
+        <arg name="disable_pause" value="$(arg disable_pause)"/>
+        <arg name="base_controller" value="$(arg base_controller)"/>
+        <arg name="wheel_increments" value="$(arg wheel_increments)"/>
+        <arg name="base_broadcast_transform" value="$(arg base_broadcast_transform)"/>
+    </include>
+
+
+</launch>

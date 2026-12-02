@@ -1,0 +1,60 @@
+<launch>
+
+    <arg name="grid_mode" default="false"/>
+    <arg name="num_points" default="20"/>
+    <arg name="read_from_file" default="True"/>
+    <arg name="depth" default="-0.7"/>
+
+    <arg name="left_min_radius" default="0"/>
+    <arg name="left_max_radius" default="1"/>
+    
+    <arg name="mid_min_radius" default="0"/>
+    <arg name="mid_max_radius" default="1"/>
+    
+    <arg name="right_min_radius" default="0"/>
+    <arg name="right_max_radius" default="1"/>
+    
+    <arg name="left_min_angle" default="0"/>
+    <arg name="left_max_angle" default="6.28"/>
+    
+    <arg name="mid_min_angle" default="0"/>
+    <arg name="mid_max_angle" default="6.28"/>
+    
+    <arg name="right_min_angle" default="0"/>
+    <arg name="right_max_angle" default="6.28"/>
+    
+    <arg name="lin_x" default="0.05"/>
+
+    <node name="generate_landmark_bag" type="generate_landmark_bag" pkg="nexus_controllers" output="screen">
+        <param name="output_path" value="$(find nexus_controllers)"/>
+        <param name="read_from_file" value="$(arg read_from_file)"/>
+        <param name="input_path" value="$(find nexus_controllers)/generate_input"/>
+        <param name="flatten_base" value="True"/>
+        <param name="include_odom" value="True"/>
+        <param name="lin_x" value="$(arg lin_x)"/>
+        <param name="num_points" value="20"/>
+        <param name="random_sampling" value="True"/>
+        <param name="depth" value="$(arg depth)"/>
+        <param name="num_points" value="$(arg num_points)"/>
+
+        <param name="left_min_radius" value="$(arg left_min_radius)"/>
+        <param name="left_max_radius" value="$(arg left_max_radius)"/>
+        
+        <param name="mid_min_radius" value="$(arg mid_min_radius)"/>
+        <param name="mid_max_radius" value="$(arg mid_max_radius)"/>
+        
+        <param name="right_min_radius" value="$(arg right_min_radius)"/>
+        <param name="right_max_radius" value="$(arg right_max_radius)"/>
+        
+        <param name="left_min_angle" value="$(arg left_min_angle)"/>
+        <param name="left_max_angle" value="$(arg left_max_angle)"/>
+        
+        <param name="mid_min_angle" value="$(arg mid_min_angle)"/>
+        <param name="mid_max_angle" value="$(arg mid_max_angle)"/>
+        
+        <param name="right_min_angle" value="$(arg right_min_angle)"/>
+        <param name="right_max_angle" value="$(arg right_max_angle)"/>
+        
+    </node> 
+
+</launch>

@@ -1,0 +1,516 @@
+<launch>
+
+    <arg name="record" default="False"/>
+    <arg name="image_mode" default="False"/>
+    <arg name="left" default="True"/>
+    <arg name="mid" default="True"/>
+    <arg name="right" default="True"/>
+    
+    <arg name="vis_err" default="0.005"/>
+    <arg name="chi2quantile" default="0.05"/>
+    <arg name="debug_synchronizer" default="False"/>
+    
+    <arg name="odom_only" default="False"/>
+    <arg name="gps_only" default="False"/>
+    <arg name="vo_only" default="False"/>
+
+    <arg name="max_interval_duration" default="0.1"/><!--tested with v32 3 camera setup at 6 hz-->
+
+    <arg name="twod_mode" default="True"/>
+    
+    <arg name="velocity_projection" default="False"/>
+    <arg name="velocity_project_setting" default="v_full"/>
+
+    <arg name="detections_paused" default="True"/>
+
+    <arg name="allow_known_association_usage" default="False"/>
+            
+    <arg name="ekf" default="True"/>
+
+    <group if="$(arg ekf)">
+        <include file="$(find nexus_launch)/launch/bringup/bringup_ekf.launch">
+            <arg name="vo_terminal" value="False"/>
+            <arg name="twod_mode" value="$(arg twod_mode)"/>
+        </include>
+    </group>
+
+    <arg name="check_time" default="False"/>
+    <arg name="weed_slam" default="True"/>
+    <arg name="crop_slam" default="True"/>
+    <arg name="thinning" default="False"/>
+
+    <arg name="time_profiling" default="False"/>
+    <arg name="time_profiling_per_particle" default="False"/>
+    
+    <arg name="debug_association" default="False"/>
+    <arg name="debug_initialization" default="False"/>
+    <arg name="debug_prediction" default="False"/>
+    <arg name="debug_covariance" default="False"/>
+    <arg name="debug_confidence" default="False"/>
+
+    <arg name="slam_type" default="fastslam1"/>
+    <arg name="inflated_visualization" default="False"/>
+    
+    <arg name="weed_assigner" default="True"/>
+    <arg name="parallel_for" default="False"/>
+
+    <arg name="modulate_variance_from_measurement" default="True"/>
+    <arg name="u_v_std_dev" default="20"/>
+    <arg name="depth_std_dev" default="0.15"/>
+ 
+    <arg name="filter_by_radius" default="False"/>
+    <arg name="filter_radius_threshold" default="0.2"/>
+    <arg name="filter_close_to_crop" default="False"/>
+    
+    <!--TODO duplicate x3 code here, maybe macro or additional launch file-->
+    
+    <arg name="modulate_velocity" default="True"/>
+
+    <arg name="confidence_count" default="5"/>
+
+    <arg name="vertical_pad_left" default="0.0"/>
+    <arg name="vertical_pad_mid" default="0.0"/>
+    <arg name="vertical_pad_right" default="0.0"/>
+    
+    <arg name="test_mode" default="False"/>
+    
+    <arg name="left_gripper_offset_x" default="0.0"/>
+    <arg name="left_gripper_offset_y" default="0.0"/>
+
+    <arg name="mid_gripper_offset_x" default="0.0"/>
+    <arg name="mid_gripper_offset_y" default="0.0"/>
+
+    <arg name="right_gripper_offset_x" default="0.0"/>
+    <arg name="right_gripper_offset_y" default="0.0"/>
+
+    <!--8inch 5inch-->
+    <arg name="thin_distance" default="0.2"/>
+    <arg name="inter_row_distance" default="0.1"/>
+    <arg name="minimum_distance" default="0.15"/>
+
+    <arg name="left_arm_left_object_exclusion_enable" default="true"/> 
+    <arg name="left_arm_right_object_exclusion_enable" default="true"/>
+    <arg name="left_arm_left_object_exclusion_offset" default="0"/>
+    <arg name="left_arm_right_object_exclusion_offset" default="0"/>
+
+    <arg name="mid_arm_left_object_exclusion_enable" default="true"/> 
+    <arg name="mid_arm_right_object_exclusion_enable" default="true"/>
+    <arg name="mid_arm_left_object_exclusion_offset" default="0"/>
+    <arg name="mid_arm_right_object_exclusion_offset" default="0"/>
+
+    <arg name="right_arm_left_object_exclusion_enable" default="true"/> 
+    <arg name="right_arm_right_object_exclusion_enable" default="true"/>
+    <arg name="right_arm_left_object_exclusion_offset" default="0"/>
+    <arg name="right_arm_right_object_exclusion_offset" default="0"/>
+    
+    <group if="$(eval thinning)">
+        <include file="$(find nexus_controllers)/launch/thinning/thin-graph-node-all.launch">
+
+                <arg name="left" value="$(arg left)"/>
+                <arg name="mid" value="$(arg mid)"/>
+                <arg name="right" value="$(arg right)"/>
+                            
+                <arg name="thin_distance" value="$(arg thin_distance)"/>
+                <arg name="inter_row_distance" value="$(arg inter_row_distance)"/>
+                <arg name="minimum_distance" value="$(arg minimum_distance)"/>
+                
+                <arg name="image_mode" value="$(arg image_mode)"/>
+    
+        </include>
+    </group>
+
+    <group if="$(eval left)">
+
+        <include file="$(find nexus_utility)/launch/synchronize_detections.launch">
+	        <arg name="node_name" value="left_detections_sync"/>
+
+            <arg name="measurement_topic"  value="left_overhead/measurements"/>
+            <arg name="image_topic"	value="left_overhead/low_res/rgb8/compressed" />
+
+            <arg name="image_repub_topic" value="left_overhead/resized/image_raw/sync"/>	
+            <arg name="sync_measurement_weed_topic" value="sync_measurement/left/weed"/>
+            <arg name="sync_measurement_crop_topic" value="sync_measurement/left/crop"/>
+
+            <arg name="odom_repub_topic" value="odometry/sync/left"/>
+            <arg name="pause_detections_service" value="pause_detections/left"/>
+
+            <arg name="image_mode" value="$(arg image_mode)"/>
+            <arg name="odom_only" value="$(arg odom_only)"/>
+            <arg name="gps_only" value="$(arg gps_only)"/>
+            <arg name="vo_only" value="$(arg vo_only)"/>
+
+            <arg name="debug" value="$(arg debug_synchronizer)"/>
+            <arg name="max_interval_duration" value="$(arg max_interval_duration)"/>
+            <arg name="velocity_projection" value="$(arg velocity_projection)"/>
+            <arg name="velocity_project_setting" value="$(arg velocity_project_setting)"/>
+            <arg name="paused" value="$(arg detections_paused)"/>
+            <arg name="check_time" value="$(arg check_time)"/>
+            <arg name="camera_name" value="left_overhead"/>
+
+        </include>
+
+        <group if="$(arg weed_slam)">
+            <include file="$(find nexus_slam)/launch/bring_up_slam.launch">
+
+                <arg name="camera_name" value="left"/>
+                <arg name="plant" value="weed"/>
+                
+                <arg name="image_mode" value="$(arg image_mode)"/>
+                <arg name="time_profiling" value="$(arg time_profiling)"/>
+                <arg name="time_profiling_per_particle" value="$(arg time_profiling_per_particle)"/>
+                <arg name="debug_association" value="$(arg debug_association)"/>
+                <arg name="debug_initialization" value="$(arg debug_initialization)"/>
+                <arg name="debug_prediction" value="$(arg debug_prediction)"/>
+                <arg name="debug_covariance" value="$(arg debug_covariance)"/>
+                <arg name="debug_confidence" value="$(arg debug_confidence)"/>
+                <arg name="slam_type" value="$(arg slam_type)"/>
+                <arg name="x_noise" value="$(arg vis_err)"/>
+                <arg name="y_noise" value="$(arg vis_err)"/>
+                <arg name="z_noise" value="$(arg vis_err)"/>
+                <arg name="chi2quantile" value="$(arg chi2quantile)"/>
+                <arg name="inflated_visualization" value="$(arg inflated_visualization)"/>
+                <arg name="twod_mode" value="$(arg twod_mode)"/>
+                <arg name="allow_known_association_usage" value="$(arg allow_known_association_usage)"/>
+                <arg name="modulate_variance_from_measurement" value="$(arg modulate_variance_from_measurement)"/>
+                <arg name="u_v_std_dev" value="$(arg u_v_std_dev)"/>
+                <arg name="depth_std_dev" value="$(arg depth_std_dev)"/>
+                <arg name="parallel_for" value="$(arg parallel_for)"/>
+                <arg name="confidence_count" value="$(arg confidence_count)"/>
+                <arg name="test_mode" value="$(arg test_mode)"/>
+                    
+            </include>
+        </group>
+
+        <group if="$(arg crop_slam)">
+            <include file="$(find nexus_slam)/launch/bring_up_slam.launch">
+
+                <arg name="camera_name" value="left"/>
+                <arg name="plant" value="crop"/>
+                
+                <arg name="image_mode" value="$(arg image_mode)"/>
+                <arg name="time_profiling" value="$(arg time_profiling)"/>
+                <arg name="time_profiling_per_particle" value="$(arg time_profiling_per_particle)"/>
+                <arg name="debug_association" value="$(arg debug_association)"/>
+                <arg name="debug_initialization" value="$(arg debug_initialization)"/>
+                <arg name="debug_prediction" value="$(arg debug_prediction)"/>
+                <arg name="debug_covariance" value="$(arg debug_covariance)"/>
+                <arg name="debug_confidence" value="$(arg debug_confidence)"/>
+                <arg name="slam_type" value="$(arg slam_type)"/>
+                <arg name="x_noise" value="$(arg vis_err)"/>
+                <arg name="y_noise" value="$(arg vis_err)"/>
+                <arg name="z_noise" value="$(arg vis_err)"/>
+                <arg name="chi2quantile" value="$(arg chi2quantile)"/>
+                <arg name="inflated_visualization" value="$(arg inflated_visualization)"/>
+                <arg name="twod_mode" value="$(arg twod_mode)"/>
+                <arg name="allow_known_association_usage" value="$(arg allow_known_association_usage)"/>
+                <arg name="modulate_variance_from_measurement" value="$(arg modulate_variance_from_measurement)"/>
+        
+                <arg name="u_v_std_dev" value="40"/>
+                <arg name="depth_std_dev" value="0.3"/>
+                
+                <arg name="parallel_for" value="$(arg parallel_for)"/>
+                <arg name="confidence_count" value="$(arg confidence_count)"/>
+                <arg name="test_mode" value="$(arg test_mode)"/>
+                
+            </include>
+        </group>
+
+        <group if="$(arg weed_assigner)">
+            <include file="$(find nexus_filters)/launch/radius_filter.launch">
+                <arg name="camera_name" value="left"/>
+                <arg name="radius" value="$(arg filter_radius_threshold)"/>
+                <arg name="filter_close_to_crop" value="$(arg filter_close_to_crop)"/>
+                <arg name="enable_on_start" value="$(arg filter_by_radius)"/>
+            </include>
+
+            <include file="$(find nexus_controllers)/launch/weed_assigner.launch">
+                <arg name="camera_name" value="left"/>
+                <arg name="record" value="$(arg record)"/>
+                <arg name="modulate_velocity" value="$(arg modulate_velocity)"/>
+                <arg name="weed_slam" value="$(arg weed_slam)"/>
+                <arg name="crop_slam" value="$(arg crop_slam)"/>
+
+                <arg name="vertical_pad" value="$(arg vertical_pad_left)"/>
+                <arg name="gripper_offset_x" value="$(arg left_gripper_offset_x)"/>
+                <arg name="gripper_offset_y" value="$(arg left_gripper_offset_y)"/>
+                
+                <arg name="thinning" value="$(arg thinning)"/>
+
+                <arg name="left_object_exclusion_offset" value="$(arg left_arm_left_object_exclusion_offset)"/>
+                <arg name="right_object_exclusion_offset" value="$(arg left_arm_right_object_exclusion_offset)"/>
+                <arg name="left_object_exclusion_enable" value="$(arg left_arm_left_object_exclusion_enable)"/>
+                <arg name="right_object_exclusion_enable" value="$(arg left_arm_right_object_exclusion_enable)"/>
+            </include>
+        </group>
+
+    </group>
+
+    <group if="$(eval mid)">
+
+        <include file="$(find nexus_utility)/launch/synchronize_detections.launch">
+	        <arg name="node_name" value="mid_detections_sync"/>
+
+            <arg name="measurement_topic"  value="mid_overhead/measurements"/>
+            <arg name="image_topic"	value="mid_overhead/low_res/rgb8/compressed" />
+            <arg name="image_repub_topic" value="mid_overhead/resized/image_raw/sync"/>	
+            <arg name="sync_measurement_weed_topic" value="sync_measurement/mid/weed"/>
+            <arg name="sync_measurement_crop_topic" value="sync_measurement/mid/crop"/>
+            
+            <arg name="odom_repub_topic" value="odometry/sync/mid"/>
+            <arg name="pause_detections_service" value="pause_detections/mid"/>
+
+            <arg name="image_mode" value="$(arg image_mode)"/>
+            <arg name="odom_only" value="$(arg odom_only)"/>
+            <arg name="gps_only" value="$(arg gps_only)"/>
+            <arg name="vo_only" value="$(arg vo_only)"/>
+
+            <arg name="debug" value="$(arg debug_synchronizer)"/>
+            <arg name="max_interval_duration" value="$(arg max_interval_duration)"/>
+            <arg name="velocity_projection" value="$(arg velocity_projection)"/>
+            <arg name="velocity_project_setting" value="$(arg velocity_project_setting)"/>
+            <arg name="paused" value="$(arg detections_paused)"/>
+            <arg name="check_time" value="$(arg check_time)"/>
+            <arg name="camera_name" value="mid_overhead"/>
+            
+        </include>
+
+        <group if="$(arg weed_slam)">
+            <include file="$(find nexus_slam)/launch/bring_up_slam.launch">
+
+                <arg name="camera_name" value="mid"/>
+                <arg name="plant" value="weed"/>
+                
+                <arg name="image_mode" value="$(arg image_mode)"/>
+                <arg name="time_profiling" value="$(arg time_profiling)"/>
+                <arg name="time_profiling_per_particle" value="$(arg time_profiling_per_particle)"/>
+                <arg name="debug_association" value="$(arg debug_association)"/>
+                <arg name="debug_initialization" value="$(arg debug_initialization)"/>
+                <arg name="debug_prediction" value="$(arg debug_prediction)"/>
+                <arg name="debug_covariance" value="$(arg debug_covariance)"/>
+                <arg name="debug_confidence" value="$(arg debug_confidence)"/>
+                <arg name="slam_type" value="$(arg slam_type)"/>
+                <arg name="x_noise" value="$(arg vis_err)"/>
+                <arg name="y_noise" value="$(arg vis_err)"/>
+                <arg name="z_noise" value="$(arg vis_err)"/>
+                <arg name="chi2quantile" value="$(arg chi2quantile)"/>
+                <arg name="inflated_visualization" value="$(arg inflated_visualization)"/>
+                <arg name="twod_mode" value="$(arg twod_mode)"/>
+                <arg name="allow_known_association_usage" value="$(arg allow_known_association_usage)"/>
+                <arg name="modulate_variance_from_measurement" value="$(arg modulate_variance_from_measurement)"/>
+                <arg name="u_v_std_dev" value="$(arg u_v_std_dev)"/>
+                <arg name="depth_std_dev" value="$(arg depth_std_dev)"/>
+                <arg name="parallel_for" value="$(arg parallel_for)"/>
+                <arg name="confidence_count" value="$(arg confidence_count)"/>
+                <arg name="test_mode" value="$(arg test_mode)"/>
+                    
+            </include>
+        </group>
+
+        <group if="$(arg crop_slam)">
+            <include file="$(find nexus_slam)/launch/bring_up_slam.launch">
+
+                <arg name="camera_name" value="mid"/>
+                <arg name="plant" value="crop"/>
+                
+                <arg name="image_mode" value="$(arg image_mode)"/>
+                <arg name="time_profiling" value="$(arg time_profiling)"/>
+                <arg name="time_profiling_per_particle" value="$(arg time_profiling_per_particle)"/>
+
+                <arg name="debug_association" value="$(arg debug_association)"/>
+                <arg name="debug_initialization" value="$(arg debug_initialization)"/>
+                <arg name="debug_prediction" value="$(arg debug_prediction)"/>
+                <arg name="debug_covariance" value="$(arg debug_covariance)"/>
+                <arg name="debug_confidence" value="$(arg debug_confidence)"/>
+                <arg name="slam_type" value="$(arg slam_type)"/>
+                <arg name="x_noise" value="$(arg vis_err)"/>
+                <arg name="y_noise" value="$(arg vis_err)"/>
+                <arg name="z_noise" value="$(arg vis_err)"/>
+                <arg name="chi2quantile" value="$(arg chi2quantile)"/>
+                <arg name="inflated_visualization" value="$(arg inflated_visualization)"/>
+                <arg name="twod_mode" value="$(arg twod_mode)"/>
+                <arg name="allow_known_association_usage" value="$(arg allow_known_association_usage)"/>
+                <arg name="modulate_variance_from_measurement" value="$(arg modulate_variance_from_measurement)"/>
+                <arg name="u_v_std_dev" value="40"/>
+                <arg name="depth_std_dev" value="0.3"/>
+        
+                <arg name="parallel_for" value="$(arg parallel_for)"/>
+                <arg name="confidence_count" value="$(arg confidence_count)"/>
+                <arg name="test_mode" value="$(arg test_mode)"/>
+
+            </include>
+        </group>
+
+
+        <group if="$(arg weed_assigner)">
+            <include file="$(find nexus_filters)/launch/radius_filter.launch">
+                <arg name="camera_name" value="mid"/>
+                <arg name="radius" value="$(arg filter_radius_threshold)"/>
+                <arg name="filter_close_to_crop" value="$(arg filter_close_to_crop)"/>
+                <arg name="enable_on_start" value="$(arg filter_by_radius)"/>
+            </include>
+
+            <include file="$(find nexus_controllers)/launch/weed_assigner.launch">
+                <arg name="camera_name" value="mid"/>
+                <arg name="record" value="$(arg record)"/>
+                <arg name="modulate_velocity" value="$(arg modulate_velocity)"/>
+                <arg name="weed_slam" value="$(arg weed_slam)"/>
+                <arg name="crop_slam" value="$(arg crop_slam)"/>
+
+                <arg name="vertical_pad" value="$(arg vertical_pad_mid)"/>
+                <arg name="gripper_offset_x" value="$(arg mid_gripper_offset_x)"/>
+                <arg name="gripper_offset_y" value="$(arg mid_gripper_offset_y)"/>
+                
+                <arg name="thinning" value="$(arg thinning)"/>
+
+                <arg name="left_object_exclusion_offset" value="$(arg mid_arm_left_object_exclusion_offset)"/>
+                <arg name="right_object_exclusion_offset" value="$(arg mid_arm_right_object_exclusion_offset)"/>
+                <arg name="left_object_exclusion_enable" value="$(arg mid_arm_left_object_exclusion_enable)"/>
+                <arg name="right_object_exclusion_enable" value="$(arg mid_arm_right_object_exclusion_enable)"/>
+            </include>
+        </group>
+
+    </group>
+
+    <group if="$(eval right)">
+        
+        <include file="$(find nexus_utility)/launch/synchronize_detections.launch">
+	        <arg name="node_name" value="right_detections_sync"/>
+
+            <arg name="measurement_topic"  value="right_overhead/measurements"/>
+            <arg name="image_topic"	value="right_overhead/low_res/rgb8/compressed" />
+            <arg name="image_repub_topic" value="right_overhead/resized/image_raw/sync"/>	
+            <arg name="sync_measurement_weed_topic" value="sync_measurement/right/weed"/>
+            <arg name="sync_measurement_crop_topic" value="sync_measurement/right/crop"/>
+            
+            <arg name="odom_repub_topic" value="odometry/sync/right"/>
+            <arg name="pause_detections_service" value="pause_detections/right"/>
+
+            <arg name="image_mode" value="$(arg image_mode)"/>
+            <arg name="odom_only" value="$(arg odom_only)"/>
+            <arg name="gps_only" value="$(arg gps_only)"/>
+            <arg name="vo_only" value="$(arg vo_only)"/>
+
+            <arg name="debug" value="$(arg debug_synchronizer)"/>
+            <arg name="max_interval_duration" value="$(arg max_interval_duration)"/>
+            <arg name="velocity_projection" value="$(arg velocity_projection)"/>
+            <arg name="velocity_project_setting" value="$(arg velocity_project_setting)"/>
+            <arg name="paused" value="$(arg detections_paused)"/>
+            <arg name="check_time" value="$(arg check_time)"/>
+            <arg name="camera_name" value="right_overhead"/>
+            
+        </include>
+        
+        <group if="$(arg weed_slam)">
+            <include file="$(find nexus_slam)/launch/bring_up_slam.launch">
+
+                <arg name="camera_name" value="right"/>
+                <arg name="plant" value="weed"/>
+                
+                <arg name="image_mode" value="$(arg image_mode)"/>
+                <arg name="time_profiling" value="$(arg time_profiling)"/>
+                <arg name="time_profiling_per_particle" value="$(arg time_profiling_per_particle)"/>
+                <arg name="debug_association" value="$(arg debug_association)"/>
+                <arg name="debug_initialization" value="$(arg debug_initialization)"/>
+                <arg name="debug_prediction" value="$(arg debug_prediction)"/>
+                <arg name="debug_covariance" value="$(arg debug_covariance)"/>
+                <arg name="debug_confidence" value="$(arg debug_confidence)"/>
+                <arg name="slam_type" value="$(arg slam_type)"/>
+                <arg name="x_noise" value="$(arg vis_err)"/>
+                <arg name="y_noise" value="$(arg vis_err)"/>
+                <arg name="z_noise" value="$(arg vis_err)"/>
+                <arg name="chi2quantile" value="$(arg chi2quantile)"/>
+                <arg name="inflated_visualization" value="$(arg inflated_visualization)"/>
+                <arg name="twod_mode" value="$(arg twod_mode)"/>
+                <arg name="allow_known_association_usage" value="$(arg allow_known_association_usage)"/>
+                <arg name="modulate_variance_from_measurement" value="$(arg modulate_variance_from_measurement)"/>
+                <arg name="u_v_std_dev" value="$(arg u_v_std_dev)"/>
+                <arg name="depth_std_dev" value="$(arg depth_std_dev)"/>
+                <arg name="parallel_for" value="$(arg parallel_for)"/>
+                <arg name="confidence_count" value="$(arg confidence_count)"/>
+                <arg name="test_mode" value="$(arg test_mode)"/>
+                    
+            </include>
+        </group>
+
+        <group if="$(arg crop_slam)">
+            <include file="$(find nexus_slam)/launch/bring_up_slam.launch">
+
+                <arg name="camera_name" value="right"/>
+                <arg name="plant" value="crop"/>
+
+                <arg name="image_mode" value="$(arg image_mode)"/>
+                <arg name="time_profiling" value="$(arg time_profiling)"/>
+                <arg name="time_profiling_per_particle" value="$(arg time_profiling_per_particle)"/>
+
+                <arg name="debug_association" value="$(arg debug_association)"/>
+                <arg name="debug_initialization" value="$(arg debug_initialization)"/>
+                <arg name="debug_prediction" value="$(arg debug_prediction)"/>
+                <arg name="debug_covariance" value="$(arg debug_covariance)"/>
+                <arg name="debug_confidence" value="$(arg debug_confidence)"/>
+                <arg name="slam_type" value="$(arg slam_type)"/>
+                <arg name="x_noise" value="$(arg vis_err)"/>
+                <arg name="y_noise" value="$(arg vis_err)"/>
+                <arg name="z_noise" value="$(arg vis_err)"/>
+                <arg name="chi2quantile" value="$(arg chi2quantile)"/>
+                <arg name="inflated_visualization" value="$(arg inflated_visualization)"/>
+                <arg name="twod_mode" value="$(arg twod_mode)"/>
+                <arg name="allow_known_association_usage" value="$(arg allow_known_association_usage)"/>
+                <arg name="modulate_variance_from_measurement" value="$(arg modulate_variance_from_measurement)"/>
+                <arg name="u_v_std_dev" value="40"/>
+                <arg name="depth_std_dev" value="0.3"/>
+
+                <arg name="parallel_for" value="$(arg parallel_for)"/>
+                <arg name="confidence_count" value="$(arg confidence_count)"/>
+                <arg name="test_mode" value="$(arg test_mode)"/>
+                
+            </include>
+        </group>
+
+        <group if="$(arg weed_assigner)">
+            <include file="$(find nexus_filters)/launch/radius_filter.launch">
+                <arg name="camera_name" value="right"/>
+                <arg name="radius" value="$(arg filter_radius_threshold)"/>
+                <arg name="filter_close_to_crop" value="$(arg filter_close_to_crop)"/>
+                <arg name="enable_on_start" value="$(arg filter_by_radius)"/>
+            </include>
+            
+            <include file="$(find nexus_controllers)/launch/weed_assigner.launch">
+                <arg name="camera_name" value="right"/>
+                <arg name="record" value="$(arg record)"/>
+                <arg name="modulate_velocity" value="$(arg modulate_velocity)"/>
+                <arg name="weed_slam" value="$(arg weed_slam)"/>
+                <arg name="crop_slam" value="$(arg crop_slam)"/>
+
+                <arg name="vertical_pad" value="$(arg vertical_pad_right)"/>
+                <arg name="gripper_offset_x" value="$(arg right_gripper_offset_x)"/>
+                <arg name="gripper_offset_y" value="$(arg right_gripper_offset_y)"/>
+                
+                <arg name="thinning" value="$(arg thinning)"/>
+
+                <arg name="left_object_exclusion_offset" value="$(arg right_arm_left_object_exclusion_offset)"/>
+                <arg name="right_object_exclusion_offset" value="$(arg right_arm_right_object_exclusion_offset)"/>
+                <arg name="left_object_exclusion_enable" value="$(arg right_arm_left_object_exclusion_enable)"/>
+                <arg name="right_object_exclusion_enable" value="$(arg right_arm_right_object_exclusion_enable)"/>
+            </include>
+        </group>
+
+    </group>
+
+	<arg name="fast_speed" default="0.15"/>
+	<arg name="slow_speed" default="0.05"/>
+
+    <group if="$(arg modulate_velocity)">
+        <include file="$(find nexus_velocity_manager)/launch/robot_velocity.launch">
+            <arg name="fast_speed" value="$(arg fast_speed)"/>
+            <arg name="slow_speed" value="$(arg slow_speed)"/>
+        </include>
+    </group>
+
+    <group if="$(arg record)">
+        <include file="$(find nexus_record)/launch/record_slam_output.launch">
+            <arg name="docker" value="True"/>
+            <arg name="output_location" value="$(arg bag_path)"/>
+        </include>
+    </group>
+
+</launch>

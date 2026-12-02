@@ -1,0 +1,11 @@
+<launch>
+
+    <node ns="nexus" name="run_grid_search" pkg="nexus_controllers" type="run_grid_search" output="screen">
+        
+        <param name="duration_file_folder" value="$(find nexus_controllers)/config"/>
+        <param name="delta_frame_name" value="left_delta_base_frame"/>
+
+    </node>
+
+
+</launch>

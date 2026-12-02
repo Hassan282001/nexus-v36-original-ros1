@@ -1,0 +1,53 @@
+<launch>
+
+    <arg name="bed_height" default="6"/>
+    <arg name="max_bed_height" default="9"/>
+    <arg name="is_manual_collecting" default="False"/>
+
+    <node ns="nexus" name="transform_interpolator" pkg="nexus_static_transforms" type="transform_interpolator.py" output="screen">
+        
+        <param name="bed_height" value="$(arg bed_height)" />
+
+        <rosparam param="t-calibrate_base_footprint-left_delta_base_frame">
+            '0': {translation: {x: -0.17, y: 0.3, z: 0.65}, rotation: {x: 0.0, y: 0.0, z: -0.7071067811865475, w: 0.7071067811865476}}
+            '3': {translation: {x: -0.17, y: 0.3, z: 0.72}, rotation: {x: 0.0, y: 0.0, z: -0.7071067811865475, w: 0.7071067811865476}}
+            '6': {translation: {x: -0.17, y: 0.3, z: 0.78}, rotation: {x: 0.0, y: 0.0, z: -0.7071067811865475, w: 0.7071067811865476}}
+            '9': {translation: {x: -0.17, y: 0.3, z: 0.87}, rotation: {x: 0.0, y: 0.0, z: -0.7071067811865475, w: 0.7071067811865476}}
+        </rosparam>
+ 
+        <rosparam param="t-calibrate_base_footprint-right_delta_base_frame">
+            '0': {translation: {x: -0.17, y: -0.3, z: 0.65}, rotation: {x: 0.0, y: 0.0, z: 0.7071067811865475, w: 0.7071067811865476}}
+            '3': {translation: {x: -0.17, y: -0.3, z: 0.72}, rotation: {x: 0.0, y: 0.0, z: 0.7071067811865475, w: 0.7071067811865476}}
+            '6': {translation: {x: -0.17, y: -0.3, z: 0.78}, rotation: {x: 0.0, y: 0.0, z: 0.7071067811865475, w: 0.7071067811865476}}
+            '9': {translation: {x: -0.17, y: -0.3, z: 0.87}, rotation: {x: 0.0, y: 0.0, z: 0.7071067811865475, w: 0.7071067811865476}}
+        </rosparam>
+        <!--
+        <rosparam param="t-calibrate_base_footprint-mid_delta_base_frame">
+            '0': {translation: {x: -0.71, y: -0.0, z: 0.65}, rotation: {x: 0.0, y: 0.0, z: 1.0, w: 0.0}}
+            '3': {translation: {x: -0.71, y: -0.0, z: 0.72}, rotation: {x: 0.0, y: 0.0, z: 1.0, w: 0.0}}
+            '6': {translation: {x: -0.71, y: -0.0, z: 0.78}, rotation: {x: 0.0, y: 0.0, z: 1.0, w: 0.0}}
+            '9': {translation: {x: -0.71, y: -0.0, z: 0.87}, rotation: {x: 0.0, y: 0.0, z: 1.0, w: 0.0}}
+        </rosparam>
+        -->
+    </node>
+
+    <node pkg="tf2_ros" type="static_transform_publisher" name="delta_left_ee_to_gripper_broadcaster" args="0 0 -0.2725 0 0 0 1 left_delta_end_effector left_delta_gripper_frame" />
+    <node pkg="tf2_ros" type="static_transform_publisher" name="delta_right_ee_to_gripper_broadcaster" args="0 0 -0.2725 0 0 0 1 right_delta_end_effector right_delta_gripper_frame" />
+
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_gps_left" args="0.926849086655 0.674661734811 1.80585677566 -0.00999038606712 -0.00643422666038 0.999929393964 -6.12280165846e-17 calibrate_base_footprint gps_left "/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_gps_mid" args="-0.925007343819 -0.003680016562 1.92267071975 0.0246878579127 0.00561465748663 0.999679441268 -6.12127113961e-17 calibrate_base_footprint gps_mid "/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_gps_right" args="0.931302093523 -0.673863438162 1.8069228271 -0.00960125279259 0.0215335852744 0.999722021689 -6.1215318695e-17 calibrate_base_footprint gps_right "/>
+
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_calibrate_base_footprint" args="0 0 0.416910954 0 0 0 1 base_footprint calibrate_base_footprint"/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_front_footprint" args="1.3 0 0 0 0 0 1 base_footprint front_footprint"/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="base_footprint_to_back_footprint" args="-1.3 0 0 0 0 0 1 base_footprint back_footprint"/>
+
+    <arg name="frame_height_caller" default="True"/>
+    <group if="$(arg frame_height_caller)">
+        <include file="$(find nexus_frame_height)/launch/frame_height_caller.launch">
+            <arg name="bed_height" value="$(arg bed_height)"/>
+            <arg name="max_bed_height" value="$(arg max_bed_height)"/>
+            <arg name="is_manual_collecting" value="$(arg is_manual_collecting)"/>
+        </include>
+    </group>
+</launch>
