@@ -15,6 +15,9 @@ PS4 controller**, and the robot's current PLC jumper set-up with the steps to ru
 | understand **autonomous driving, GPS, lidars, cameras, detection and SLAM** | [`docs/01_ros1_system_overview.md`](docs/01_ros1_system_overview.md) sections 6-8 |
 | understand the **PLC jumper set-up** (what it bypasses, what changes without it) and the **steps to run through the PLC** again | [`docs/03_plc_estop_restore_plan.md`](docs/03_plc_estop_restore_plan.md) |
 | set up a **PS4 controller** on a laptop to drive the original system | [`tools/ps4_bridge/README.md`](tools/ps4_bridge/README.md) |
+| see the **live state of the GPS, lidars and depth cameras**, what runs on the **GPU computers**, or start the **sensors only** (no motion) | [`docs/06_sensors_and_gpu_computers.md`](docs/06_sensors_and_gpu_computers.md) |
+| find **every device on the robot network**, the field computer's containers, the router, and what still calls the old cloud | [`docs/05_robot_network_survey.md`](docs/05_robot_network_survey.md) |
+| fix a field computer that **hangs at boot / hangs on SSH login** (full disk), or check the Docker log cap | [`docs/04_field_computer_recovery.md`](docs/04_field_computer_recovery.md) |
 | log in to a **Sevcon drive** | [`SEVCON_LOGIN.md`](SEVCON_LOGIN.md) |
 | look up the robot's **key numbers** (node IDs, gear, wheel radius, lift range, timeouts) | [`docs/01_ros1_system_overview.md`](docs/01_ros1_system_overview.md) section 1.1 |
 | look up a **term** (BCS, PDO, SDO, EMCY, twist_mux, ...) | [`docs/01_ros1_system_overview.md`](docs/01_ros1_system_overview.md) section 12 (glossary) |
@@ -59,8 +62,14 @@ session, and a status table for every step.
 │   ├── 02_operating_guide.md          copy-paste commands in order, each step flagged tested / not tested: laptop
 │   │                                  set-up (SSH key, Wi-Fi v36, internet over the cable), start, keyboard and PS4
 │   │                                  teleop, shutdown, troubleshooting, diagrams
-│   └── 03_plc_estop_restore_plan.md   the PLC jumper set-up today, what changes without it, steps R1-R6 to run
-│                                      through the PLC again (incl. our ROS 2 driver)
+│   ├── 03_plc_estop_restore_plan.md   the PLC jumper set-up today, what changes without it, steps R1-R6 to run
+│   │                                  through the PLC again (incl. our ROS 2 driver)
+│   ├── 04_field_computer_recovery.md  the full disk (657 GB container log) that stopped the field computer booting:
+│   │                                  cause, fix, the Docker log cap now installed, what to do if it happens again
+│   ├── 05_robot_network_survey.md     every device on 85.85.85.0/24, field computer containers, GPU computers,
+│   │                                  router, old-cloud dependencies, security notes
+│   └── 06_sensors_and_gpu_computers.md live GPS / lidar / depth-camera status, the GPU computers' camera and
+│                                      detection software, configuration gaps, sensor-only start (no motion)
 ├── tools/
 │   └── ps4_bridge/                    PS4 controller (laptop) -> original ROS 1 teleop topics; read-only PLC read
 │       ├── README.md
@@ -116,6 +125,9 @@ secrets) is included although the original `.gitignore` lists it.
 | E-stop / PLC control | ❌ bypassed by the test jumper; steps to run through the PLC again: `docs/03_plc_estop_restore_plan.md` (⚠️ not done yet) |
 | Delta arms | ⚠️ not run; how the code drives them: `docs/01_ros1_system_overview.md` section 9 |
 | Autonomous driving, GPS, lidars, cameras, weeding | ⚠️ not run; how the code works: `docs/01_ros1_system_overview.md` sections 6-8 |
+| Sensor hardware (probed read-only) | ✅ lidars and the 3 depth cameras healthy; ⚠️ the 3 GPS receivers have no fix and the left one reports no antenna; RTK corrections came from the old internet service (`docs/06_sensors_and_gpu_computers.md`) |
+| Field computer boot | ✅ fixed: a 657 GB container log had filled the disk; Docker log cap installed (`docs/04_field_computer_recovery.md`) |
+| Old company cloud (VPN, tunnels, telemetry, image registry) | ❌ gone; the services that call it still run and fail (`docs/05_robot_network_survey.md` section 6) |
 
 ## Paths in this repository
 

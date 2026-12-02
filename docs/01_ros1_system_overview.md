@@ -397,6 +397,9 @@ Not run on V3-6 so far; everything here is read from the code and the `bin/weedi
 
 ## 7. Position and safety sensors
 
+What the sensors themselves reported on 2026-12-01 (no GPS fix, left GPS antenna not detected, lidars healthy), and a
+sensor-only start: `docs/06_sensors_and_gpu_computers.md`.
+
 ### 7.1 GPS (`nexus_localization/swiftnav_ros`)
 | Part | What it does | Where |
 |---|---|---|
@@ -441,7 +444,9 @@ actuator's `feedback`. Arm and camera topics are only watched for the arms in us
 
 ## 8. Cameras, detection and SLAM (the weeding "eyes")
 
-Not run on V3-6 so far.
+Not run on V3-6 so far. The cameras are **Framos D435e** (GigE) at 85.85.85.111 (right), .121 (mid), .131 (left), one per
+GPU computer; **.110 is gpu-right and .130 is gpu-left**. What runs on the GPU computers (image `ml/aaeon-boxer:3.3.0`:
+camera driver + detector) and its probable dependency on the old cloud: `docs/06_sensors_and_gpu_computers.md` section 4.
 
 | Part | What it does | Where |
 |---|---|---|
