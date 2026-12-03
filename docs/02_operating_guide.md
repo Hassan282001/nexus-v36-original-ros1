@@ -11,6 +11,11 @@
 
 ## At a glance
 
+**A normal session needs two laptop terminals: T1 to start the robot software, T2 to drive with the PS4
+controller (Part B).** Part C is the same start-up step by step, with checks, log files and a CAN recording, for
+when something goes wrong or a test should be recorded; only there a third terminal (T3) is useful, to watch logs.
+**The PS4 controls are in Part B, B3 ("PS4 controls").**
+
 ### How everything is connected
 
 ```mermaid
@@ -18,10 +23,10 @@
 flowchart LR
   subgraph LAP["&nbsp;&nbsp;Your laptop&nbsp;&nbsp;"]
     direction TB
-    T["Terminals<br/><i>T1 commands · T2 teleop · T3 logs</i>"]
+    T["Terminals<br/><i>T1 start · T2 drive</i>"]
     JS["🎮 PS4 controller<br/><i>USB or Bluetooth</i>"]
   end
-  WALL["🌐 Wall network<br/><i>internet</i>"]
+  WALL["🌐 Wall network<br/><i>internet (optional)</i>"]
   subgraph ROB["&nbsp;&nbsp;Robot V3-6 · network 85.85.85.x&nbsp;&nbsp;"]
     direction TB
     WIFI["📶 Wi-Fi v36<br/><i>router .1</i>"]
@@ -46,67 +51,50 @@ flowchart LR
   class WALL you
 ```
 
-### One session, step by step (green = tested, amber = not tested yet)
+### A normal session (Part B)
 
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 30, "rankSpacing": 45, "curve": "basis"}}}%%
 flowchart TD
   B0(["B0 · at the robot<br/><i>stands · PEAK adapter · Manual · key ON</i>"])
-  S1["1 · laptop network<br/>✅"]
-  S2["2 · reach the field computer<br/>✅"]
-  S3["3 · read-only checks<br/>✅"]
-  S4["4 · container, CAN, recording<br/>✅"]
-  S5["5 · PLC side<br/>✅"]
-  S6["6 · drive software<br/>✅"]
-  S7["7 · enable (auto-start)<br/>✅"]
-  S8["8 · watch the logs<br/>⚠️"]
-  S9["9 · keyboard teleop<br/>⚠️"]
-  S10["10 · PS4 teleop<br/>✅"]
-  S11["11 · shutdown, copy logs<br/>✅"]
-  K(["key OFF"])
+  B1["B1 · T1: laptop on v36, robot reachable<br/>✅"]
+  B2["B2 · T1: start the original system<br/><i>one paste</i> ✅"]
+  B3["B3 · T2: drive with the PS4 controller<br/><i>one command</i> ✅"]
+  B4(["B4 · PS button, key OFF"])
+  C["Part C · step by step with checks,<br/>logs and CAN recording (optional)"]
 
-  B0 --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7
-  S7 -- "drive with" --> S9
-  S7 -- "drive with" --> S10
-  S7 -. "optional" .-> S8
-  S9 --> S11
-  S10 --> S11
-  S11 --> K
+  B0 --> B1 --> B2 --> B3 --> B4
+  B2 -. "start-up fails, or a test<br/>should be recorded" .-> C
 
   classDef ok fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
-  classDef todo fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+  classDef opt fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
   classDef neutral fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
-  class S1,S2,S3,S4,S5,S6,S7,S10,S11 ok
-  class S8,S9 todo
-  class B0,K neutral
+  class B1,B2,B3 ok
+  class C opt
+  class B0,B4 neutral
 ```
 
-### Status of every step
+### Status of every part
 
-| Step | What | Status | Effect on the robot |
+| Part / step | What | Status | Effect on the robot |
 |---|---|---|---|
-| A0 | what you need; get this repository | ✅ requirements as on the test laptop; ⚠️ `git clone` lines not tested | - |
-| A1 | SSH key | ✅ tested | - |
-| A2 | SSH shortcuts | ✅ tested (the `IgnoreUnknown` line: ⚠️ added later, not tested) | - |
-| A3 | public key on the field computer | ✅ tested (over the direct cable) | - |
-| A4 | direct cable | ✅ tested | changes nothing |
-| A5 | join Wi-Fi `v36` | ✅ `nmcli con up v36` tested; ⚠️ `nmcli --ask dev wifi connect` not tested (the network was already saved) | - |
-| A6 | internet over the cable | ✅ tested | - |
-| A7 | PS4 controller | ✅ tested (USB 2026-10-12, Bluetooth 2026-10-13 and 2026-12-01) | - |
+| A0-A8 | one-time laptop set-up | ✅ tested (⚠️ the `git clone` lines and `nmcli --ask dev wifi connect` not tested) | - |
 | B0 | at the robot | checklist | - |
-| 1 | laptop network | ✅ tested | changes nothing |
-| 2 | reach the field computer | ✅ tested | changes nothing |
-| 3 | read-only checks | ✅ tested | changes nothing |
-| 4 | container, CAN port, recording | ✅ tested | starts the container, switches the CAN port on |
+| B1 | laptop on the robot Wi-Fi | ✅ tested | changes nothing |
+| B2 | start the original system (one paste) | ✅ tested 2026-12-03 | starts the software, powers drives, steering, lift |
+| B3 | drive with the PS4 controller | ✅ tested 2026-12-01 to 2026-12-03 | moves the robot and the lift |
+| B4 | finish (PS button, key off) | ✅ tested | stops everything |
+| 1-3 | laptop network, reach the field computer, read-only checks | ✅ tested | changes nothing |
+| 4 | container, CAN port, CAN recording | ✅ tested | starts the container, switches the CAN port on |
 | 5 | PLC side (`plc.launch`) | ✅ tested | first PLC writes |
-| 5b | larger counter-steer angle (optional) | ✅ tested 2026-12-02 and 2026-12-03 | one setting of the base controller, this run only |
+| 5b | larger counter-steer angle | ✅ tested 2026-12-02 and 2026-12-03 | one setting of the base controller, this run only |
 | 6 | drive software (`bcs-v3-6.launch`, `tf_tree_v36.launch`) | ✅ tested | nothing moves |
 | 7 | enable (`auto-start.py`) -> ENABLED_MANUAL | ✅ tested | powers drives, steering, lift |
-| 8 | watch the logs live | ⚠️ not tested | changes nothing |
-| 9 | keyboard teleop | ⚠️ not tested | moves the robot and the lift |
-| 10 | PS4 teleop (`ps4_teleop.sh`) | ✅ tested: 2026-12-01; every control 2026-12-02; last version 2026-12-02 night (CAN checked) and 2026-12-03 | moves the robot and the lift |
-| 11 | shutdown, copy logs, key off | ✅ `shutdown.launch` and `docker stop` (2026-12-02), packing and copying the logs; ⚠️ the `rm` line not tested | stops everything |
-| Part D | read-only commands while running | ✅ most used on 2026-12-01 | changes nothing |
+| 8 | watch the logs live (T3, optional) | ⚠️ not tested | changes nothing |
+| 9 | keyboard teleop (instead of the PS4 controller) | ⚠️ not tested | moves the robot and the lift |
+| 10 | PS4 teleop after steps 1-7 | ✅ tested (same command as B3) | moves the robot and the lift |
+| 11 | shutdown, copy the logs, key off | ✅ tested 2026-12-02 (⚠️ the `rm` line not tested) | stops everything |
+| Part E | read-only commands while running (optional) | ✅ most used on 2026-12-01 | changes nothing |
 
 ---
 
@@ -142,8 +130,8 @@ flowchart TD
 | `nexus_rcs_test` | the Docker container in which the original ROS 1 software runs (removes itself when stopped) |
 | `canslow` | the CAN port of the PEAK adapter on the field computer, 500 kbit/s: wheel drives 1-4, steering 5-8, lift 9-12 |
 | `nx_candump`, `nx_plc`, `nx_mobility`, `nx_tf`, `nx_autostart` | `screen` sessions on the field computer: they keep running if the Wi-Fi drops |
-| `/tmp/nexus_test/` | log folder on the field computer (CAN recording and every launch's output) |
-| T1, T2, T3 | laptop terminals. T1: set-up and commands; T2: teleop; T3: watching logs (optional) |
+| `/tmp/nexus_test/` | log folder on the field computer (CAN recording and every launch's output): only with Part C |
+| T1, T2, T3 | laptop terminals. **T1**: start-up and commands; **T2**: driving (the PS4 bridge, or the keyboard teleop); **T3**: only to watch logs in Part C (optional) |
 | times | the field computer's clock is **UTC** (log file names like `plc_1929.log` use UTC hours); the laptop uses local time |
 | `eno1`, `wlp4s0` | the test laptop's Ethernet and Wi-Fi port names. Yours may differ: `ip -br link` lists them; replace the names in the commands |
 
@@ -217,7 +205,8 @@ chmod 600 ~/.ssh/config
 
 ### A3. Install the public key on the field computer (once; needs the field computer's password from the team)
 **Status:** ✅ tested (over the direct cable)
-Either over the robot Wi-Fi (do A5 first) or over a direct cable (A4 first).
+Either over the robot Wi-Fi (do A5 first) or over a direct cable (A4 first). Run these lines **one at a time** (the
+first one is an interactive login).
 ```bash
 ssh nexus-fieldpc-wifi            # or: ssh nexus-fieldpc
 # First time it shows the field computer's fingerprint. It must be:
@@ -226,7 +215,7 @@ ssh nexus-fieldpc-wifi            # or: ssh nexus-fieldpc
 # Only if it matches: type "yes". Then it asks the password; type "exit" to leave.
 ssh-copy-id -i ~/.ssh/nexus_fieldpc_ed25519.pub nexus-fieldpc-wifi
 # Appends the public key to ~nexus/.ssh/authorized_keys on the field computer (asks the password one last time).
-ssh nexus-fieldpc-wifi 'hostname'
+ssh -n nexus-fieldpc-wifi 'hostname'
 # Must print "v36-bcs" WITHOUT asking a password: the key works.
 ```
 The password is never written into any file or note. To remove the access later: on the field computer delete the
@@ -243,7 +232,7 @@ nmcli con up netplan-eno1
 # and use  nmcli con up robot-direct  instead.
 ping -6 -c 3 ff02::1%eno1
 # Lists every computer on the cable; the field computer answers from fe80::207:32ff:fe8f:2d43.
-ssh nexus-fieldpc 'hostname'      # "v36-bcs"
+ssh -n nexus-fieldpc 'hostname'   # "v36-bcs"
 ```
 
 ### A5. Join the robot Wi-Fi "v36" (once; the password comes from the team, never write it down here)
@@ -277,30 +266,45 @@ nmcli con add type ethernet ifname eno1 con-name wired-dhcp ipv4.method auto ipv
 ### A8. Scripts the guide uses (in this repository)
 | File | What |
 |---|---|
-| `$REPO/tools/ps4_bridge/ps4_teleop.sh` | **starts the PS4 bridge** (step 10): copies the two Python files below into the container and connects |
+| `$REPO/tools/ps4_bridge/ps4_teleop.sh` | **starts the PS4 bridge** (Part B, B3): copies the two Python files below into the container and connects |
 | `$REPO/tools/ps4_bridge/ps4_to_fieldpc.py` | laptop side of the PS4 bridge (reads the controller); its control logic also runs in the container |
 | `$REPO/tools/ps4_bridge/ps4_bridge_ros1.py` | field side (the control runs here, inside the container) |
 | `$REPO/tools/ps4_bridge/plc_read.py` | read-only PLC register read |
 
 ---
 
-## Part B. Every session, in this order
+## Part B. A normal session: start, drive, finish (T1 and T2)
 
-**In every laptop terminal you use (T1, T2, T3), first tell the shell where this repository is cloned:**
+**Once in every new laptop terminal (T1, T2): tell the shell where this repository is cloned** (the commands use `$REPO`):
 ```bash
 export REPO=~/nexus-v36-original-ros1      # change to the folder where you cloned this repository
 ```
 
-### The short version (what is run every session)
-**Status:** ✅ tested 2026-12-03 (start-up block + PS4), on stands
-Every step below (1-11) in detail, with what to expect, is further down; this is the same start-up without the checks,
-log files and CAN recording. At the robot first: frame on stands, PEAK adapter in, PLC key switch on Manual, someone at
-the key. Laptop on the robot Wi-Fi `v36`.
+This is all a normal session needs. It records no logs; for logs, or when something does not work, use Part C.
 
-**1. Key ON**, wait 2-3 minutes (field computer and robot Wi-Fi start).
+### B0. At the robot, before anything
+**Status:** checklist
+1. Frame on stands, wheels free (until the drive is checked); lift has room; nobody near wheels, lift or arms.
+2. PEAK PCAN-USB adapter plugged **firmly** into the field computer, its CAN cable to the robot (it dropped off USB
+   three times on 2026-12-01 when the plug moved).
+3. Field computer cabled to the robot network (its port `eno1`) and powered.
+4. PLC key switch on **Manual**. Key ON, then wait 2-3 minutes (the field computer
+   and the robot Wi-Fi start).
 
-**2. T1: start the original system** (one paste, about 1.5 minutes; it prints the container ID and two harmless
-`bash:` warnings):
+### B1. Laptop on the robot Wi-Fi (T1)
+**Status:** ✅ tested
+```bash
+nmcli con up v36
+ssh -n nexus-fieldpc-wifi 'hostname'
+```
+Expect `Connection successfully activated` and `v36-bcs`. `No route to host` = the field computer is still starting
+(wait a minute and try again); `Connection timed out` = the laptop is not on `v36` (run `nmcli con up v36` again;
+the robot's Wi-Fi only exists while the key is on).
+
+### B2. Start the original system (T1, one paste, about 1.5 minutes)
+**Status:** ✅ tested 2026-12-03 · starts the original software and powers the drives, steering and lift; nothing moves
+The six lines below are steps 4-7 of Part C (with step 5b) without their checks, log files and CAN recording. Paste
+them all at once. They print the container ID and two harmless `bash: ... no job control` warnings.
 ```bash
 ssh -n nexus-fieldpc-wifi 'cd /srv/robot-bcs && docker-compose run -d --rm --name nexus_rcs_test rcs; sleep 2'
 ssh -n nexus-fieldpc-wifi 'docker exec nexus_rcs_test ip link set canslow up type can bitrate 500000'
@@ -309,192 +313,32 @@ ssh -n nexus-fieldpc-wifi 'docker exec nexus_rcs_test bash -ic "rosparam set /ne
 ssh -n nexus-fieldpc-wifi 'screen -dmS nx_mobility docker exec -it nexus_rcs_test bash -ic "roslaunch nexus_launch bcs-v3-6.launch base_controller:=True base_broadcast_transform:=True wheel_increments:=3 exclusions:=[]"; screen -dmS nx_tf docker exec -it nexus_rcs_test bash -ic "roslaunch nexus_static_transforms tf_tree_v36.launch bed_height:=3"; sleep 20'
 ssh -n nexus-fieldpc-wifi 'screen -dmS nx_autostart docker exec -it nexus_rcs_test bash -ic "rosrun nexus_state_machine auto-start.py"; sleep 30'
 ```
-Optional check that it worked (expect `701 05`, `702 05`, `703 05`, `704 05`):
+Optional check in T1 that it worked (expect `701 05`, `702 05`, `703 05`, `704 05`):
 ```bash
 ssh -n nexus-fieldpc-wifi 'timeout 2 candump canslow,700:7F0 | awk "{print \$2, \$4}" | sort | uniq -c'
 ```
-**3. T2: drive** (controller connected, USB cable preferred; **the lift goes to 120 mm when this starts**):
-```bash
-$REPO/tools/ps4_bridge/ps4_teleop.sh --cs-min-radius 4.95
-```
-Controls: step 10. If the wheels do not respond: the start-up failed; key off at least 10 s, key on, and paste block 2
-again.
 
-**4. Finish:** PS button (or Ctrl-C) in T2, then key off. To keep the logs, run step 11 before the key-off.
+If a check or the driving later fails, the start-up did not work: key off at least 10 s, key on, wait 2-3 minutes,
+and paste B2 again. **A second start without that key cycle always fails** (section 0).
 
-### B0. At the robot, before anything
-**Status:** checklist
-1. Frame on stands, wheels free (until the drive is checked); lift has room; nobody near wheels, lift or arms.
-2. PEAK PCAN-USB adapter plugged **firmly** into the field computer, its CAN cable to the robot (it dropped off USB
-   three times on 2026-12-01 when the plug moved).
-3. Field computer cabled to the robot network (its port `eno1`) and powered.
-4. PLC key switch on **Manual**. Key ON.
-
-### Step 1. Laptop network: internet on the cable, robot on Wi-Fi (T1)
-**Status:** ✅ tested
-```bash
-nmcli con up wired-dhcp
-# Ethernet cable to the wall network -> internet. Expect "Connection successfully activated".
-nmcli con up v36
-# Laptop Wi-Fi -> robot network. If the robot's Wi-Fi was off, the laptop may have fallen back to eduroam: run it again.
-ip -br addr show eno1 wlp4s0
-# eno1: an address from the wall network (e.g. 192.168.50.x); wlp4s0: 85.85.85.x
-ip route get 1.1.1.1 | head -1
-# Internet goes "dev eno1" (the cable wins: metric 100 against Wi-Fi 600).
-ip route get 85.85.85.10 | head -1
-# The robot goes "dev wlp4s0".
-curl -s -m 8 -o /dev/null -w "internet: HTTP %{http_code}\n" http://connectivity-check.ubuntu.com/
-# "internet: HTTP 204" = internet works.
-```
-
-### Step 2. Reach the field computer and make a log folder (T1)
-**Status:** ✅ tested
-```bash
-ssh nexus-fieldpc-wifi 'hostname; uptime'
-# "v36-bcs" and how long it has been on. "No route to host" = the field computer is off or its robot-network cable
-# is out; "Connection timed out" = the laptop is not on v36.
-mkdir -p ~/test_logs/$(date +%F)_field_pc && cd ~/test_logs/$(date +%F)_field_pc
-# Laptop folder for this day's notes and copied logs.
-```
-
-### Step 3. Read-only checks (T1). Nothing is changed
-**Status:** ✅ tested
-```bash
-ssh nexus-fieldpc-wifi 'lsusb | grep -i peak; ip -br link show type can; docker ps --format "{{.Names}}" | grep nexus_rcs || echo "no test container"; screen -ls | grep nx_ || echo "no nx screens"'
-# Expect: "PEAK System PCAN-USB", "canslow ... DOWN", "no test container", "no nx screens".
-# If a container or screens are left from before: do step 11 first.
-ssh nexus-fieldpc-wifi 'cd /srv/robot-utilities && PLC_ADDRESS=85.85.85.24 PLC_PORT=502 PLC_VERSION_REGISTER=109 bash bin/plc_version_checkup'
-# Reads the PLC program version (read-only Modbus). Expect "PLC version: 04.06 ... compatible".
-ssh nexus-fieldpc-wifi 'python3 -' < $REPO/tools/ps4_bridge/plc_read.py | tee -a plc_registers.txt
-# Reads PLC registers 0-110 (read-only; "x" = not readable on this PLC). Check: 2=1 (Manual), 79-82=1 (48 V at the
-# drives, because of the jumpers), 41/44/61/64/65/94 = 0 (PLC outputs off), 100 = state.
-```
-
-### Step 4. Start the container, bring up CAN, start the CAN recording (T1)
-**Status:** ✅ tested (that day the log folder was `/tmp/nexus_test_2026-12-01`) · starts the container and switches the CAN port on
-```bash
-ssh nexus-fieldpc-wifi 'mkdir -p /tmp/nexus_test
-  cd /srv/robot-bcs && docker-compose run -d --rm --name nexus_rcs_test rcs
-  sleep 2; docker ps --format "{{.Names}} {{.Image}} {{.Status}}" | grep nexus_rcs_test'
-# Starts the original software's container (image bcs:2.22.0-rc2 from /srv/robot-bcs/.env) with only a shell in it.
-# --rm: it deletes itself when stopped. Expect "nexus_rcs_test registry.../robot/bcs:2.22.0-rc2 Up 2 seconds".
-ssh nexus-fieldpc-wifi 'docker exec nexus_rcs_test ip link set canslow up type can bitrate 500000
-  ip -details link show canslow | grep -o "can state [A-Z-]*"'
-# Switches the CAN port on at 500 kbit/s (needs the container's root rights). Expect "can state ERROR-ACTIVE".
-ssh nexus-fieldpc-wifi 'screen -dmS nx_candump bash -c "candump -L canslow,0:0,#FFFFFFFF > /tmp/nexus_test/candump_$(date +%H%M).log"
-  sleep 2; timeout 2 candump canslow | awk "{print \$2}" | sort | uniq -c'
-# Records every CAN frame (incl. error frames) on the field computer, in a screen that survives Wi-Fi drops.
-# The 2-second count must show 701, 702, 703, 704 (the four wheel drives, about 4 each). The LINAKs send no
-# heartbeat: their silence is normal.
-```
-
-### Step 5. Start the PLC side (T1). First writes to the PLC
-**Status:** ✅ tested · first PLC writes
-What it does: connects to the PLC (85.85.85.24), writes 103 = 1 (error reset), starts the heartbeat (86), switches arm
-power off and applies the arm brakes (49-54); then waits in STANDBY.
-```bash
-ssh nexus-fieldpc-wifi 'screen -dmS nx_plc -L -Logfile /tmp/nexus_test/plc_$(date +%H%M).log \
-  docker exec -it nexus_rcs_test bash -ic "roslaunch nexus_launch plc.launch using_amc:=False auto_start:=True"
-  sleep 15; tail -n 8 $(ls -t /tmp/nexus_test/plc_*.log | head -1)'
-# Expect: "Connection to PLC established", "Class 2 Error in Manual, Auto start will skip prompting user",
-# "State Function: ...ST_STANDBY", "Waiting for BCS sync service to become available...".
-# STOP HERE if it shows ST_DISABLED (a Class 3 error such as a pressed E-stop): go to step 11.
-```
-
-### Step 5b (optional). Larger counter-steer angle (T1). Before step 6
-**Status:** ✅ tested 2026-12-02 and 2026-12-03 (still 4.95 after step 6) · changes one setting of the original base controller for this run only
-What it does: sets the base controller's smallest counter-steer turning radius from its code default 5.5 m to
-4.95 m, so counter-steer reaches 18.6 deg on the inner wheel instead of 16.4 deg (actuator about 4 mm from its fully
-retracted end, like Ackermann's 3 mm). No file is changed: the parameter lives in the ROS master inside the test
-container and is gone when the container stops. It must be set before step 6, because the base controller reads it
-only when it starts.
-```bash
-ssh nexus-fieldpc-wifi 'docker exec nexus_rcs_test bash -ic "rosparam set /nexus/base_controller_node/min_curvature_radius 4.95; rosparam get /nexus/base_controller_node/min_curvature_radius"'
-# Expect: 4.95. Then step 6 as usual, and start the bridge (step 10) with --cs-min-radius 4.95.
-```
-
-### Step 6. Start the drive software and the robot geometry (T1). Nothing moves yet
-**Status:** ✅ tested · nothing moves
-```bash
-ssh nexus-fieldpc-wifi 'T=$(date +%H%M)
-  screen -dmS nx_mobility -L -Logfile /tmp/nexus_test/mobility_$T.log docker exec -it nexus_rcs_test bash -ic \
-    "roslaunch nexus_launch bcs-v3-6.launch base_controller:=True base_broadcast_transform:=True wheel_increments:=3 exclusions:=[]"
-  screen -dmS nx_tf -L -Logfile /tmp/nexus_test/tf_$T.log docker exec -it nexus_rcs_test bash -ic \
-    "roslaunch nexus_static_transforms tf_tree_v36.launch bed_height:=3"
-  sleep 20; tail -n 2 $(ls -t /tmp/nexus_test/plc_*.log | head -1); grep -a -c -i error $(ls -t /tmp/nexus_test/mobility_*.log | head -1)'
-# nx_mobility: CAN software for wheels, steering and lift (bcs_can), base controller, twist_mux, pause server.
-# nx_tf: robot geometry, lift height logic (frame_height_*), weeding_manager.
-# Expect in the PLC log: "BCS sync service is now available."; error count 0.
-```
-
-### Step 7. Enable: auto-start (T1). Powers the drives, steering and lift
-**Status:** ✅ tested (ENABLED_MANUAL 19 s after the start) · powers drives, steering, lift
-What it does: STARTUP_MANUAL (key on Manual; PLC 64 drive logic, 61 lift, 65 steering), RESET_CAN (drive login, precharge, PLC 94 drive
-contactor, enable; steering and lift initialized), then ENABLED_MANUAL. The wheels do not turn.
-```bash
-ssh nexus-fieldpc-wifi 'screen -dmS nx_autostart -L -Logfile /tmp/nexus_test/autostart_$(date +%H%M).log \
-  docker exec -it nexus_rcs_test bash -ic "rosrun nexus_state_machine auto-start.py"
-  sleep 30; grep -a -e "finished" -e "ST_ENABLED" -e "ST_DISABLED" $(ls -t /tmp/nexus_test/plc_*.log | head -1) | tail -n 12
-  timeout 2 candump canslow,700:7F0 | awk "{print \$2, \$4}" | sort | uniq -c'
-# Expect: "SEVCON initialize/start/enable/trajectory finished: SUCCEEDED", "LINAK_STEERING ... SUCCEEDED",
-# "LINAK_HEIGHT ... SUCCEEDED", "State Function PLCStateMachine::States::ST_ENABLED_MANUAL";
-# heartbeats "701 05", "702 05", "703 05", "704 05" (05 = drive operational).
-# Two drive messages per drive during start ("Unexpected slave state", "Unit in pre-operational") are normal.
-```
-
-### Step 8. Watch the logs while driving (optional, T3)
-**Status:** ⚠️ not tested
-```bash
-ssh nexus-fieldpc-wifi 'tail -f $(ls -t /tmp/nexus_test/plc_*.log | head -1) $(ls -t /tmp/nexus_test/mobility_*.log | head -1)'
-# Live view of the state machine and the drive software. Ctrl-C only stops the viewing, not the robot.
-# Do NOT attach to the screens with "screen -r": a Ctrl-C there would kill that launch.
-```
-
-### Step 9. Drive with the KEYBOARD (original teleop; T2). Choose step 9 OR step 10, never both at once
-**Status:** ⚠️ not tested · moves the robot and the lift
-**The lift goes to 120 mm when this starts.**
-```bash
-cd ~/test_logs/$(date +%F)_field_pc
-ssh -t nexus-fieldpc-wifi 'docker exec -it nexus_rcs_test bash -ic "roslaunch nexus_teleop kb_teleop.launch"' 2>&1 | tee -i kb_teleop_$(date +%H%M).txt
-# -t / -it: the keyboard program needs a real terminal. Click into this terminal so it gets the keys.
-# Starts at 0.05 m/s and 0.05 rad/s. Publishes /nexus/key_vel, key_lock and outphase_steering (out-of-phase mode).
-```
-Not yet run on V3-6. At start it also creates a GPS reader for the receiver at 85.85.85.60 (`PiksiHandler`, from the
-Python package `nexus_python_common` inside the Docker image; its code is not in this copy). If the keyboard teleop
-hangs or stops with an error at start, that is the first suspect: use the PS4 bridge (step 10) instead.
-| Key | Effect |
-|---|---|
-| `i` (hold) / `,` (hold) | forward / backward |
-| `j` / `l` | turn on the spot left / right (the steering first turns the wheels about 52 deg) |
-| `u` / `o`, `m` / `.` | forward / backward while turning |
-| `k` or any other key, or let go | stop (motion also stops 0.5 s after the last key) |
-| `q`/`z`, `w`/`x`, `e`/`c` | all / linear / turning speed +-10 %. Avoid on stands |
-| **space** | **do not use**: it calls the software E-stop, which acts through the bypassed E-stop contactor |
-| Ctrl-C | quit |
-
-### Step 10. Drive with the PS4 CONTROLLER (our bridge; T2)
+### B3. Drive with the PS4 controller (T2)
 **Status:** ✅ tested: driving (2026-12-01); every control (2026-12-02); the last version, with the control on the
 field side, 2026-12-02 23:33-23:40 UTC (CAN recording: 23 steering motions per wheel, each one continuous; lift
 stops without coming back) and 2026-12-03 · moves the robot and the lift
 **The lift goes to 120 mm when this starts.** Connect the controller to the laptop first (USB cable preferred;
 Bluetooth: press PS, it reconnects).
 ```bash
-# T2: check the controller, then start the bridge (leave this terminal open while driving)
-ls -l /dev/input/js0
-# Must exist. "No such file" = controller not connected (USB cable preferred; Bluetooth: press PS).
-$REPO/tools/ps4_bridge/ps4_teleop.sh
-# It first copies the two bridge files into the container's /tmp if they are not there yet ("field side: ... is
-# up to date" / "copying ..."), then connects. The control runs on the field side; the laptop sends what the
-# hands do and shows what the robot reports.
-# After step 5b: add --cs-min-radius 4.95. Lower top speed level: add --max-speed 0.2. Direct cable: put
-# PS4_HOST=nexus-fieldpc in front of the command. Logs: ~/test_logs/<date>_field_pc/ps4_{laptop,field}_<time>.txt
-# Expect: "[field] ps4_bridge running (control here; ...)", "LINK UP", "fast path (UDP port 47810): active", and a
-# state line such as "counter-steer | level 0.05 m/s | steer to +0.0 deg, wheels +0.0 | lift 120 mm".
-# "*** LINK LATE" = the robot has had no input for 0.6 s (it goes on with a steering motion for up to 2 s and
-# stops driving after 0.5 s). "*** LINK LOST" = SSH ended: a new try every 3 s; the drive mode and speed level
-# come back, the steering starts straight, release both triggers to re-arm. PS button or Ctrl-C ends it.
-# Lift up = larger mm instead: add --lift-invert.
+$REPO/tools/ps4_bridge/ps4_teleop.sh --cs-min-radius 4.95
 ```
+- It first copies the two bridge files into the container (`field side: ... copying` or `... is up to date`), then
+  connects. Expect `[field] ps4_bridge running (control here; ...)`, `LINK UP`, `fast path (UDP port 47810): active`
+  and a state line such as `counter-steer | level 0.05 m/s | steer to +0.0 deg, wheels +0.0 | lift 120 mm`.
+- `NOT ARMED: release both triggers` in the state line = press and release R2 and L2 fully once.
+- `--cs-min-radius 4.95` belongs to the `rosparam set` line in B2 (step 5b in Part C). Without that line, leave the
+  option out. Other options: `--max-speed 0.2` (lower top speed level); `PS4_HOST=nexus-fieldpc` in front of the
+  command for the direct cable (A4). The bridge saves its own two logs in `~/test_logs/<date>_field_pc/`.
+
+#### PS4 controls
 | Control | Effect |
 |---|---|
 | R2 / L2 | drive forward / backward; more trigger = faster, up to the speed level |
@@ -503,7 +347,7 @@ $REPO/tools/ps4_bridge/ps4_teleop.sh
 | Triangle | drive mode: counter-steer (front and rear wheels opposite; starts in this mode) <-> Ackermann (car-like: front wheels steer forward, rear wheels steer backward). The wheels go straight on a change |
 | L1 / R1 | speed level down / up: 0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50 m/s (starts at 0.05; one step per press) |
 | Cross (X) | spin-on-the-spot mode on / off. The wheels turn to 52 deg and wait. It spins only while R2 or L2 is held: stick left / right = direction, trigger = how fast |
-| D-pad up / down | **hold**: the lift moves up / down continuously (about 38 mm/s); **let go**: it stops (6-14 mm further, without springing back). Only while the robot stands still; driving is held while the lift moves |
+| D-pad up / down | **hold**: the lift moves up / down continuously (about 38 mm/s); **let go**: it stops 5-15 mm further (less after a short tap), without springing back. Only while the robot stands still; driving is held while the lift moves |
 | Share | lift back to its default height, 120 mm |
 | Circle | stop, and stay stopped until both triggers are released |
 | PS button | quit the bridge (the robot gets zeros, then the bridge ends) |
@@ -538,21 +382,182 @@ and the base controller sets zero after 1 s. **If the controller's Bluetooth lin
 while sending nothing): `*** CONTROLLER SILENT` within 0.5 s and the robot stops; press PS on the controller or use its
 USB cable.
 
+### B4. Finish
+**Status:** ✅ tested
+**PS button** (or Ctrl-C in T2): the robot gets zeros and the bridge ends (`bridge ended`). Then **key off**. Nothing
+else is needed: the software stops with the power. (Part C, step 11 is the orderly shutdown with copying the logs.)
+
+---
+
+## Part C. Step by step with checks, logs and a CAN recording (optional)
+
+The same start-up as Part B, B2, one command at a time, each with what to expect. Use it when B2 does not work, when
+a test should be recorded (CAN recording and every launch's output in `/tmp/nexus_test/` on the field computer, copied
+to the laptop in step 11), or the first time on a new laptop. Terminals: T1 for every step, T2 for driving (step 9 or
+10), T3 only for step 8. Paste one code block at a time and read its output before the next.
+
+### Step 1. Laptop network: internet on the cable, robot on Wi-Fi (T1)
+**Status:** ✅ tested
+```bash
+nmcli con up wired-dhcp
+# Ethernet cable to the wall network -> internet. Expect "Connection successfully activated".
+nmcli con up v36
+# Laptop Wi-Fi -> robot network. If the robot's Wi-Fi was off, the laptop may have fallen back to eduroam: run it again.
+ip -br addr show eno1; ip -br addr show wlp4s0
+# eno1: an address from the wall network (e.g. 192.168.50.x); wlp4s0: 85.85.85.x
+ip route get 1.1.1.1 | head -1
+# Internet goes "dev eno1" (the cable wins: metric 100 against Wi-Fi 600).
+ip route get 85.85.85.10 | head -1
+# The robot goes "dev wlp4s0".
+curl -s -m 8 -o /dev/null -w "internet: HTTP %{http_code}\n" http://connectivity-check.ubuntu.com/
+# "internet: HTTP 204" = internet works.
+```
+
+### Step 2. Reach the field computer and make a log folder (T1)
+**Status:** ✅ tested
+```bash
+ssh -n nexus-fieldpc-wifi 'hostname; uptime'
+# "v36-bcs" and how long it has been on. "No route to host" = the field computer is off or its robot-network cable
+# is out; "Connection timed out" = the laptop is not on v36.
+mkdir -p ~/test_logs/$(date +%F)_field_pc && cd ~/test_logs/$(date +%F)_field_pc
+# Laptop folder for this day's notes and copied logs.
+```
+
+### Step 3. Read-only checks (T1). Nothing is changed
+**Status:** ✅ tested
+```bash
+ssh -n nexus-fieldpc-wifi 'lsusb | grep -i peak; ip -br link show type can; docker ps --format "{{.Names}}" | grep nexus_rcs || echo "no test container"; screen -ls | grep nx_ || echo "no nx screens"'
+# Expect: "PEAK System PCAN-USB", "canslow ... DOWN", "no test container", "no nx screens".
+# If a container or screens are left from before: step 11 first, then a key cycle (section 0).
+ssh -n nexus-fieldpc-wifi 'cd /srv/robot-utilities && PLC_ADDRESS=85.85.85.24 PLC_PORT=502 PLC_VERSION_REGISTER=109 bash bin/plc_version_checkup'
+# Reads the PLC program version (read-only Modbus). Expect "PLC version: 04.06 ... compatible".
+ssh nexus-fieldpc-wifi 'python3 -' < $REPO/tools/ps4_bridge/plc_read.py | tee -a plc_registers.txt
+# Reads PLC registers 0-110 (read-only; "x" = not readable on this PLC). Check: 2=1 (Manual), 79-82=1 (48 V at the
+# drives, because of the jumpers), 41/44/61/64/65/94 = 0 (PLC outputs off), 100 = state.
+```
+
+### Step 4. Start the container, bring up CAN, start the CAN recording (T1)
+**Status:** ✅ tested · starts the container and switches the CAN port on
+```bash
+ssh -n nexus-fieldpc-wifi 'mkdir -p /tmp/nexus_test
+  cd /srv/robot-bcs && docker-compose run -d --rm --name nexus_rcs_test rcs
+  sleep 2; docker ps --format "{{.Names}} {{.Image}} {{.Status}}" | grep nexus_rcs_test'
+# Starts the original software's container (image bcs:2.22.0-rc2 from /srv/robot-bcs/.env) with only a shell in it.
+# --rm: it deletes itself when stopped. Expect "nexus_rcs_test registry.../robot/bcs:2.22.0-rc2 Up 2 seconds".
+ssh -n nexus-fieldpc-wifi 'docker exec nexus_rcs_test ip link set canslow up type can bitrate 500000
+  ip -details link show canslow | grep -o "can state [A-Z-]*"'
+# Switches the CAN port on at 500 kbit/s (needs the container's root rights). Expect "can state ERROR-ACTIVE".
+ssh -n nexus-fieldpc-wifi 'screen -dmS nx_candump bash -c "candump -L canslow,0:0,#FFFFFFFF > /tmp/nexus_test/candump_$(date +%H%M).log"
+  sleep 2; timeout 2 candump canslow | awk "{print \$2}" | sort | uniq -c'
+# Records every CAN frame (incl. error frames) on the field computer, in a screen that survives Wi-Fi drops.
+# The 2-second count must show 701, 702, 703, 704 (the four wheel drives, about 4 each). The LINAKs send no
+# heartbeat: their silence is normal.
+```
+
+### Step 5. Start the PLC side (T1). First writes to the PLC
+**Status:** ✅ tested · first PLC writes
+What it does: connects to the PLC (85.85.85.24), writes 103 = 1 (error reset), starts the heartbeat (86), switches arm
+power off and applies the arm brakes (49-54); then waits in STANDBY.
+```bash
+ssh -n nexus-fieldpc-wifi 'screen -dmS nx_plc -L -Logfile /tmp/nexus_test/plc_$(date +%H%M).log \
+  docker exec -it nexus_rcs_test bash -ic "roslaunch nexus_launch plc.launch using_amc:=False auto_start:=True"
+  sleep 15; tail -n 8 $(ls -t /tmp/nexus_test/plc_*.log | head -1)'
+# Expect: "Connection to PLC established", "Class 2 Error in Manual, Auto start will skip prompting user",
+# "State Function: ...ST_STANDBY", "Waiting for BCS sync service to become available...".
+# STOP HERE if it shows ST_DISABLED (a Class 3 error such as a pressed E-stop): step 11, then a key cycle.
+```
+
+### Step 5b (optional). Larger counter-steer angle (T1). Before step 6
+**Status:** ✅ tested 2026-12-02 and 2026-12-03 (still 4.95 after step 6) · changes one setting of the original base controller for this run only
+What it does: sets the base controller's smallest counter-steer turning radius from its code default 5.5 m to
+4.95 m, so counter-steer reaches 18.6 deg on the inner wheel instead of 16.4 deg (actuator about 4 mm from its fully
+retracted end, like Ackermann's 3 mm). No file is changed: the parameter lives in the ROS master inside the test
+container and is gone when the container stops. It must be set before step 6, because the base controller reads it
+only when it starts.
+```bash
+ssh -n nexus-fieldpc-wifi 'docker exec nexus_rcs_test bash -ic "rosparam set /nexus/base_controller_node/min_curvature_radius 4.95; rosparam get /nexus/base_controller_node/min_curvature_radius"'
+# Expect: 4.95. Then step 6 as usual, and start the bridge (step 10) with --cs-min-radius 4.95.
+```
+
+### Step 6. Start the drive software and the robot geometry (T1). Nothing moves yet
+**Status:** ✅ tested · nothing moves
+```bash
+ssh -n nexus-fieldpc-wifi 'T=$(date +%H%M)
+  screen -dmS nx_mobility -L -Logfile /tmp/nexus_test/mobility_$T.log docker exec -it nexus_rcs_test bash -ic \
+    "roslaunch nexus_launch bcs-v3-6.launch base_controller:=True base_broadcast_transform:=True wheel_increments:=3 exclusions:=[]"
+  screen -dmS nx_tf -L -Logfile /tmp/nexus_test/tf_$T.log docker exec -it nexus_rcs_test bash -ic \
+    "roslaunch nexus_static_transforms tf_tree_v36.launch bed_height:=3"
+  sleep 20; tail -n 2 $(ls -t /tmp/nexus_test/plc_*.log | head -1); grep -a -c -i error $(ls -t /tmp/nexus_test/mobility_*.log | head -1)'
+# nx_mobility: CAN software for wheels, steering and lift (bcs_can), base controller, twist_mux, pause server.
+# nx_tf: robot geometry, lift height logic (frame_height_*), weeding_manager.
+# Expect in the PLC log: "BCS sync service is now available."; error count 0.
+```
+
+### Step 7. Enable: auto-start (T1). Powers the drives, steering and lift
+**Status:** ✅ tested (ENABLED_MANUAL 19 s after the start) · powers drives, steering, lift
+What it does: STARTUP_MANUAL (key on Manual; PLC 64 drive logic, 61 lift, 65 steering), RESET_CAN (drive login, precharge, PLC 94 drive
+contactor, enable; steering and lift initialized), then ENABLED_MANUAL. The wheels do not turn.
+```bash
+ssh -n nexus-fieldpc-wifi 'screen -dmS nx_autostart -L -Logfile /tmp/nexus_test/autostart_$(date +%H%M).log \
+  docker exec -it nexus_rcs_test bash -ic "rosrun nexus_state_machine auto-start.py"
+  sleep 30; grep -a -e "finished" -e "ST_ENABLED" -e "ST_DISABLED" $(ls -t /tmp/nexus_test/plc_*.log | head -1) | tail -n 12
+  timeout 2 candump canslow,700:7F0 | awk "{print \$2, \$4}" | sort | uniq -c'
+# Expect: "SEVCON initialize/start/enable/trajectory finished: SUCCEEDED", "LINAK_STEERING ... SUCCEEDED",
+# "LINAK_HEIGHT ... SUCCEEDED", "State Function PLCStateMachine::States::ST_ENABLED_MANUAL";
+# heartbeats "701 05", "702 05", "703 05", "704 05" (05 = drive operational).
+# Two drive messages per drive during start ("Unexpected slave state", "Unit in pre-operational") are normal.
+```
+
+### Step 8. Optional: watch the logs while driving (T3)
+**Status:** ⚠️ not tested
+```bash
+ssh -n nexus-fieldpc-wifi 'tail -f $(ls -t /tmp/nexus_test/plc_*.log | head -1) $(ls -t /tmp/nexus_test/mobility_*.log | head -1)'
+# Live view of the state machine and the drive software. Ctrl-C only stops the viewing, not the robot.
+# Do NOT attach to the screens with "screen -r": a Ctrl-C there would kill that launch.
+```
+
+### Step 9. Drive with the KEYBOARD instead (original teleop; T2). Step 9 OR step 10, never both at once
+**Status:** ⚠️ not tested · moves the robot and the lift
+**The lift goes to 120 mm when this starts.**
+```bash
+cd ~/test_logs/$(date +%F)_field_pc
+ssh -t nexus-fieldpc-wifi 'docker exec -it nexus_rcs_test bash -ic "roslaunch nexus_teleop kb_teleop.launch"' 2>&1 | tee -i kb_teleop_$(date +%H%M).txt
+# -t / -it: the keyboard program needs a real terminal. Click into this terminal so it gets the keys.
+# Starts at 0.05 m/s and 0.05 rad/s. Publishes /nexus/key_vel, key_lock and outphase_steering (out-of-phase mode).
+```
+Not yet run on V3-6. At start it also creates a GPS reader for the receiver at 85.85.85.60 (`PiksiHandler`, from the
+Python package `nexus_python_common` inside the Docker image; its code is not in this copy). If the keyboard teleop
+hangs or stops with an error at start, that is the first suspect: use the PS4 bridge (step 10) instead.
+| Key | Effect |
+|---|---|
+| `i` (hold) / `,` (hold) | forward / backward |
+| `j` / `l` | turn on the spot left / right (the steering first turns the wheels about 52 deg) |
+| `u` / `o`, `m` / `.` | forward / backward while turning |
+| `k` or any other key, or let go | stop (motion also stops 0.5 s after the last key) |
+| `q`/`z`, `w`/`x`, `e`/`c` | all / linear / turning speed +-10 %. Avoid on stands |
+| **space** | **do not use**: it calls the software E-stop, which acts through the bypassed E-stop contactor |
+| Ctrl-C | quit |
+
+### Step 10. Drive with the PS4 CONTROLLER (T2)
+**Status:** ✅ tested · moves the robot and the lift
+Exactly as in Part B, **B3** (same command; controls and what the terminal shows are there). Give
+`--cs-min-radius 4.95` only if step 5b was run.
+
 ### Step 11. Shut down, copy the logs, key off (T1). Quit the teleop first (PS button / Ctrl-C)
 **Status:** ✅ `shutdown.launch` (reached `ST_SHUTDOWN`) and `docker stop` tested 2026-12-02; ✅ packing and copying the
-logs tested 2026-12-02 · ⚠️ the `rm` line not tested. Not needed if you do not want the logs: a key-off alone is fine.
+logs tested 2026-12-02 · ⚠️ the `rm` line not tested. Only after a Part C start (it copies the logs and the CAN recording of steps 4-7); after Part B a key-off alone is enough.
 ```bash
-ssh nexus-fieldpc-wifi 'docker exec nexus_rcs_test bash -ic "roslaunch nexus_launch shutdown.launch"; tail -n 6 $(ls -t /tmp/nexus_test/plc_*.log | head -1)'
+ssh -n nexus-fieldpc-wifi 'docker exec nexus_rcs_test bash -ic "roslaunch nexus_launch shutdown.launch"; tail -n 6 $(ls -t /tmp/nexus_test/plc_*.log | head -1)'
 # Original shutdown: calls /nexus/shutdown_robot (30 s limit): halts lift and steering, disables the drives, PLC
 # contactor and drive logic off. Expect "Shutdown Sequence Successful" and a SHUTDOWN/STANDBY state in the PLC log.
-ssh nexus-fieldpc-wifi 'docker stop nexus_rcs_test; sleep 2; screen -S nx_candump -X quit; screen -ls; docker ps --format "{{.Names}}" | grep nexus_rcs || echo "container gone"'
+ssh -n nexus-fieldpc-wifi 'docker stop nexus_rcs_test; sleep 2; screen -S nx_candump -X quit; screen -ls; docker ps --format "{{.Names}}" | grep nexus_rcs || echo "container gone"'
 # Stops every launch in the container (it deletes itself), ends the CAN recording. Expect "No Sockets found" and
 # "container gone".
-ssh nexus-fieldpc-wifi 'cd /tmp && tar czf nexus_test.tgz nexus_test && ls -la nexus_test.tgz'
+ssh -n nexus-fieldpc-wifi 'cd /tmp && tar czf nexus_test.tgz nexus_test && ls -la nexus_test.tgz'
 scp nexus-fieldpc-wifi:/tmp/nexus_test.tgz ~/test_logs/$(date +%F)_field_pc/ && tar tzf ~/test_logs/$(date +%F)_field_pc/nexus_test.tgz
 # Packs the CAN recording and all launch logs (2.5 hours on 2026-12-02: 120 MB -> 14 MB) and copies them to the laptop.
 # DO THIS BEFORE THE KEY GOES OFF (/tmp is emptied at boot). Over the robot Wi-Fi it can take a few minutes.
-ssh nexus-fieldpc-wifi 'rm -rf /tmp/nexus_test /tmp/nexus_test.tgz'
+ssh -n nexus-fieldpc-wifi 'rm -rf /tmp/nexus_test /tmp/nexus_test.tgz'
 # Optional: clears the field computer's log folder once the copy is checked.
 ssh nexus-fieldpc-wifi 'python3 -' < $REPO/tools/ps4_bridge/plc_read.py | tee -a plc_registers.txt
 # Optional read-only PLC read: 61, 64, 65, 94 should be 0 again.
@@ -562,7 +567,7 @@ normal network if you want: `nmcli con up eduroam`.
 
 ---
 
-## Part C. When something goes wrong
+## Part D. When something goes wrong
 
 | Symptom | What it means | What to do | Seen on the robot? |
 |---|---|---|---|
@@ -592,17 +597,17 @@ normal network if you want: `nmcli con up eduroam`.
 
 ---
 
-## Part D. Useful read-only commands while the system runs (T3)
+## Part E. Optional: read-only commands while the system runs (any terminal, e.g. T3)
 **Status:** ✅ most of these were used on 2026-12-01
 
 None of these changes anything on the robot.
 ```bash
 RC='docker exec nexus_rcs_test bash -ic'          # shortcut used below (run the command inside the container)
-ssh nexus-fieldpc-wifi "$RC 'rosnode list'"                       # every ROS node (also the support containers' ones)
-ssh nexus-fieldpc-wifi "$RC 'rostopic list | grep nexus'"         # topics
-ssh nexus-fieldpc-wifi "$RC 'timeout 3 rostopic echo -n 1 /nexus/cmd_vel'"   # what the base controller is told
-ssh nexus-fieldpc-wifi "$RC 'rostopic hz /nexus/key_vel'"         # is the teleop sending? (Ctrl-C to stop)
-ssh nexus-fieldpc-wifi "$RC 'rosparam get /nexus/twist_mux'"      # velocity sources and priorities
-ssh nexus-fieldpc-wifi 'timeout 2 candump canslow,700:7F0'        # heartbeats: 70n 05 = drive n operational
-ssh nexus-fieldpc-wifi 'ip -details -statistics link show canslow' # bus state and error counters
+ssh -n nexus-fieldpc-wifi "$RC 'rosnode list'"                       # every ROS node (also the support containers' ones)
+ssh -n nexus-fieldpc-wifi "$RC 'rostopic list | grep nexus'"         # topics
+ssh -n nexus-fieldpc-wifi "$RC 'timeout 3 rostopic echo -n 1 /nexus/cmd_vel'"   # what the base controller is told
+ssh -n nexus-fieldpc-wifi "$RC 'timeout 5 rostopic hz /nexus/key_vel'"  # is the teleop sending? (stops after 5 s)
+ssh -n nexus-fieldpc-wifi "$RC 'rosparam get /nexus/twist_mux'"      # velocity sources and priorities
+ssh -n nexus-fieldpc-wifi 'timeout 2 candump canslow,700:7F0'        # heartbeats: 70n 05 = drive n operational
+ssh -n nexus-fieldpc-wifi 'ip -details -statistics link show canslow' # bus state and error counters
 ```

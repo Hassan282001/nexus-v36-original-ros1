@@ -22,20 +22,21 @@ PS4 controller**, and the robot's current PLC jumper set-up with the steps to ru
 
 ## Quick start (details and every command: `docs/02_operating_guide.md`)
 
-Flags: ✅ tested on V3-6 (2026-12-01 to 2026-12-03) · ⚠️ not tested yet. The few commands run every session are in
-the operating guide, Part B, "The short version".
+Flags: ✅ tested on V3-6 (2026-12-01 to 2026-12-03) · ⚠️ not tested yet. A normal session uses two laptop terminals
+(T1 to start, T2 to drive) and is all in the operating guide, **Part B**.
 
-| # | What | Status |
-|---|---|---|
-| 1 | **Once per laptop:** clone this repository, create the SSH key and shortcuts, join the robot Wi-Fi `v36` (operating guide, Part A). The field computer's and the Wi-Fi passwords come from the team | ✅ (the `git clone` line ⚠️) |
-| 2 | **At the robot:** frame on stands, PEAK adapter in the field computer, PLC key switch on Manual, key ON | checklist |
-| 3 | **Start the original system** over SSH: container + CAN, `plc.launch`, `bcs-v3-6.launch` and `tf_tree_v36.launch`, then `auto-start.py` -> ENABLED_MANUAL (one paste: Part B, "The short version"; every step in detail: steps 1-7) | ✅ |
-| 4 | **Drive** with the PS4 controller: one command, `tools/ps4_bridge/ps4_teleop.sh` (step 10). The lift goes to 120 mm when teleop starts | ✅ |
-| 4b | or with the keyboard (step 9) | ⚠️ |
-| 5 | **Finish:** PS button, key off. To keep the logs: original shutdown, stop the container, copy the logs first (step 11) | ✅ |
+| # | What | Where | Status |
+|---|---|---|---|
+| 1 | **Once per laptop:** clone this repository, create the SSH key and shortcuts, join the robot Wi-Fi `v36`. The field computer's and the Wi-Fi passwords come from the team | guide Part A | ✅ (the `git clone` line ⚠️) |
+| 2 | **At the robot:** frame on stands, PEAK adapter in the field computer, PLC key switch on Manual, key ON, wait 2-3 minutes | B0 | checklist |
+| 3 | **T1:** laptop on `v36`, then start the original system: **one paste** (container + CAN, `plc.launch`, `bcs-v3-6.launch`, `tf_tree_v36.launch`, `auto-start.py` -> ENABLED_MANUAL) | B1, B2 | ✅ |
+| 4 | **T2:** drive with the PS4 controller: **one command**, `tools/ps4_bridge/ps4_teleop.sh` (controls in B3). The lift goes to 120 mm when it starts | B3 | ✅ |
+| 5 | **Finish:** PS button, key off | B4 | ✅ |
+| - | Step by step with checks, logs and a CAN recording (when something fails, or to record a test); keyboard teleop instead of the PS4 controller (step 9) | guide Part C | ✅ (keyboard ⚠️) |
+| - | Troubleshooting | guide Part D | |
 
-The operating guide starts with a diagram of how the laptop, robot network and field computer connect, a diagram of one
-session, and a status table for every step.
+The guide starts with a diagram of how the laptop, robot network and field computer connect, a diagram of a normal
+session, and a status table for every part.
 
 ## Read this before touching the robot
 

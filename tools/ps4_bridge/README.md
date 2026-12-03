@@ -4,8 +4,8 @@ The original Nexus software has **no joystick teleop**, only the keyboard (`nexu
 bridge lets a PS4 (DualShock 4) controller connected to a **laptop** drive the robot through the original software.
 It publishes only topics the original software already listens to; **nothing in the original code is changed**.
 
-**Full step-by-step use (with the start of the original system): [`docs/02_operating_guide.md`](../../docs/02_operating_guide.md),
-step 10.**
+**Full use, with the start of the original system: [`docs/02_operating_guide.md`](../../docs/02_operating_guide.md),
+Part B (B3: driving and the controls).**
 
 ## How it works
 ```
@@ -42,7 +42,7 @@ operator's hands do, and a gap changes nothing as long as the last thing heard w
 | Triangle (button 2) | drive mode: **counter-steer** (front and rear wheels opposite) <-> **Ackermann** (the axle that leads steers: front wheels forward, rear wheels backward). The wheels go straight on a change. **Nothing else changes the drive mode** | ✅ tested |
 | L1 / R1 (buttons 4 / 5) | speed level down / up: 0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50 m/s (starts at 0.05); changes on the press | ✅ tested |
 | Cross (button 0) | **spin-on-the-spot mode** on / off. The wheels turn to 52 deg and wait. The robot spins only while R2 or L2 is held: stick left / right = direction, trigger = how fast | ✅ tested |
-| D-pad up / down (axis 7) | **hold**: the lift moves up / down continuously at the actuators' own speed (about 38 mm/s); **let go**: it stops 10-15 mm further, where it can stop without coming back (a short tap moves it 5-9 mm). Only while the robot stands still | ✅ tested (CAN 2026-12-02: every stop without coming back) |
+| D-pad up / down (axis 7) | **hold**: the lift moves up / down continuously at the actuators' own speed (about 38 mm/s); **let go**: it stops 5-15 mm further (less after a short tap), where it can stop without coming back. Only while the robot stands still | ✅ tested (CAN 2026-12-02: every stop without coming back) |
 | Share (button 8) | lift back to its default height (120 mm) | ✅ tested |
 | Circle (button 1) | stop; stays stopped until both triggers are released | ✅ tested |
 | PS (button 10) | quit | ✅ tested |
@@ -99,7 +99,7 @@ Not armed (only zeros) until both triggers have been seen fully released after t
 ## Run (after the original system is ENABLED_MANUAL; see the operating guide)
 ```bash
 export REPO=~/nexus-v36-original-ros1        # where you cloned this repository
-$REPO/tools/ps4_bridge/ps4_teleop.sh          # add --cs-min-radius 4.95 after operating guide step 5b
+$REPO/tools/ps4_bridge/ps4_teleop.sh --cs-min-radius 4.95   # the option only with the rosparam line of guide B2 / step 5b
 ```
 `PS4_HOST=nexus-fieldpc` before the command uses the direct cable instead of the robot Wi-Fi.
 Options (passed on): `--device /dev/input/js0`, `--max-speed 0.5` (highest speed level), `--cs-min-radius 5.5`
