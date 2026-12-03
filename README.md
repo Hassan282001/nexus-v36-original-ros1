@@ -15,6 +15,7 @@ PS4 controller**, and the robot's current PLC jumper set-up with the steps to ru
 | understand **autonomous driving, GPS, lidars, cameras, detection and SLAM** | [`docs/01_ros1_system_overview.md`](docs/01_ros1_system_overview.md) sections 6-8 |
 | understand the **PLC jumper set-up** (what it bypasses, what changes without it) and the **steps to run through the PLC** again | [`docs/03_plc_estop_restore_plan.md`](docs/03_plc_estop_restore_plan.md) |
 | set up a **PS4 controller** on a laptop to drive the original system | [`tools/ps4_bridge/README.md`](tools/ps4_bridge/README.md) |
+| find a **password** (robot Wi-Fi, field computer, router) | [`PASSWORDS.md`](PASSWORDS.md) |
 | log in to a **Sevcon drive** | [`SEVCON_LOGIN.md`](SEVCON_LOGIN.md) |
 | look up the robot's **key numbers** (node IDs, gear, wheel radius, lift range, timeouts) | [`docs/01_ros1_system_overview.md`](docs/01_ros1_system_overview.md) section 1.1 |
 | look up a **term** (BCS, PDO, SDO, EMCY, twist_mux, ...) | [`docs/01_ros1_system_overview.md`](docs/01_ros1_system_overview.md) section 12 (glossary) |
@@ -27,7 +28,7 @@ Flags: ✅ tested on V3-6 (2026-12-01 to 2026-12-03) · ⚠️ not tested yet. A
 
 | # | What | Where | Status |
 |---|---|---|---|
-| 1 | **Once per laptop:** clone this repository, create the SSH key and shortcuts, join the robot Wi-Fi `v36`. The field computer's and the Wi-Fi passwords come from the team | guide Part A | ✅ (the `git clone` line ⚠️) |
+| 1 | **Once per laptop:** clone this repository, create the SSH key and shortcuts, join the robot Wi-Fi `v36`. Every password: [`PASSWORDS.md`](PASSWORDS.md) | guide Part A | ✅ (the `git clone` line ⚠️) |
 | 2 | **At the robot:** frame on stands, PEAK adapter in the field computer, PLC key switch on Manual, key ON, wait 2-3 minutes | B0 | checklist |
 | 3 | **T1:** laptop on `v36`, then start the original system: **one paste** (container + CAN, `plc.launch`, `bcs-v3-6.launch`, `tf_tree_v36.launch`, `auto-start.py` -> ENABLED_MANUAL) | B1, B2 | ✅ |
 | 4 | **T2:** drive with the PS4 controller: **one command**, `tools/ps4_bridge/ps4_teleop.sh` (controls in B3). The lift goes to 120 mm when it starts | B3 | ✅ |
@@ -56,6 +57,7 @@ session, and a status table for every part.
 ```
 .
 ├── README.md                          this file: overview and map
+├── PASSWORDS.md                       every password needed: robot Wi-Fi, field computer, router
 ├── SEVCON_LOGIN.md                    Sevcon drive login: value, CAN frames, where the code uses it
 ├── docs/
 │   ├── 01_ros1_system_overview.md     how the original ROS 1 code works, module by module (with file:line references),

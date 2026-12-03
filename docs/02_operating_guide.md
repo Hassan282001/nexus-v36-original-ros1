@@ -124,8 +124,8 @@ flowchart TD
 | Name | What it is |
 |---|---|
 | laptop | the laptop you work from (tested with Ubuntu 26.04) |
-| field computer | the robot's original computer, hostname `v36-bcs`, user `nexus`, robot-network address 85.85.85.10 |
-| `v36` | the robot's Wi-Fi (router 85.85.85.1); the laptop gets an address 85.85.85.x |
+| field computer | the robot's original computer, hostname `v36-bcs`, user `nexus` (password `nexus`, only needed once in A3), robot-network address 85.85.85.10 |
+| `v36` | the robot's Wi-Fi, password `nexusv36` (router 85.85.85.1, admin page `http://85.85.85.1`, login `admin` / `iL6Tn8jcnQqBwK`); the laptop gets an address 85.85.85.x |
 | `nexus-fieldpc-wifi` / `nexus-fieldpc` | SSH shortcuts on the laptop: over the robot Wi-Fi / over a direct cable |
 | `nexus_rcs_test` | the Docker container in which the original ROS 1 software runs (removes itself when stopped) |
 | `canslow` | the CAN port of the PEAK adapter on the field computer, 500 kbit/s: wheel drives 1-4, steering 5-8, lift 9-12 |
@@ -145,7 +145,8 @@ Skip Part A on a laptop that is already set up.
 **Status:** ✅ tested (the test laptop had all of this on 2026-12-01)
 - **Laptop:** Ubuntu (tested 26.04) with NetworkManager (`nmcli`), OpenSSH client and Python 3 (all standard); Wi-Fi.
   Optional: `joystick` (for `jstest`). Nothing else is installed on the laptop: ROS runs on the field computer.
-- **From the team:** the field computer's password (once, for A3) and the `v36` Wi-Fi password (once, for A5).
+- **Passwords:** all in `PASSWORDS.md` at the top of this repository (field computer `nexus` / `nexus` for A3, Wi-Fi
+  `v36`: `nexusv36` for A5, router `admin` / `iL6Tn8jcnQqBwK`).
 - **At the robot:** the PEAK PCAN-USB adapter for the wheel bus (hardware version 54.01), a PS4 controller if wanted.
 
 <!-- A0-files -->
@@ -203,7 +204,7 @@ chmod 600 ~/.ssh/config
 # eno1 = this laptop's Ethernet port name: check yours with  ip -br link  and replace eno1 if it differs.
 ```
 
-### A3. Install the public key on the field computer (once; needs the field computer's password from the team)
+### A3. Install the public key on the field computer (once; field computer password: `nexus`)
 **Status:** ✅ tested (over the direct cable)
 Either over the robot Wi-Fi (do A5 first) or over a direct cable (A4 first). Run these lines **one at a time** (the
 first one is an interactive login).
@@ -212,13 +213,13 @@ ssh nexus-fieldpc-wifi            # or: ssh nexus-fieldpc
 # First time it shows the field computer's fingerprint. It must be:
 #   ED25519 key fingerprint is SHA256:WeTXk++PabtdhrfpBltXmg/4bvycNmMhabX6HpPWhXI
 # (check on the field computer's own screen with: ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub)
-# Only if it matches: type "yes". Then it asks the password; type "exit" to leave.
+# Only if it matches: type "yes". Then it asks the password: nexus   (then type "exit" to leave).
 ssh-copy-id -i ~/.ssh/nexus_fieldpc_ed25519.pub nexus-fieldpc-wifi
-# Appends the public key to ~nexus/.ssh/authorized_keys on the field computer (asks the password one last time).
+# Appends the public key to ~nexus/.ssh/authorized_keys on the field computer. It asks the password once more: nexus
 ssh -n nexus-fieldpc-wifi 'hostname'
 # Must print "v36-bcs" WITHOUT asking a password: the key works.
 ```
-The password is never written into any file or note. To remove the access later: on the field computer delete the
+`ssh-copy-id` always asks for the password itself (it cannot take it on the command line). To remove the access later: on the field computer delete the
 line ending in `_to_nexus-fieldpc_<date>` from `~/.ssh/authorized_keys`; on the laptop delete the two key files and the
 two `Host` blocks.
 
@@ -235,13 +236,14 @@ ping -6 -c 3 ff02::1%eno1
 ssh -n nexus-fieldpc 'hostname'   # "v36-bcs"
 ```
 
-### A5. Join the robot Wi-Fi "v36" (once; the password comes from the team, never write it down here)
-**Status:** ✅ `nmcli con up v36` tested · ⚠️ `nmcli --ask dev wifi connect` not tested (the network was already saved on the test laptop)
+### A5. Join the robot Wi-Fi "v36" (once; Wi-Fi password: `nexusv36`)
+**Status:** ✅ `nmcli con up v36` tested; the password read from the test laptop's saved connection 2026-12-03 · ⚠️ the
+`nmcli dev wifi connect` line not tested (the network was already saved on the test laptop)
 ```bash
 nmcli dev wifi list | grep v36
 # The robot's Wi-Fi must be listed (robot key ON: the router is on the robot).
-nmcli --ask dev wifi connect v36
-# Asks the Wi-Fi password and saves the network as connection "v36".
+nmcli dev wifi connect v36 password 'nexusv36'
+# Joins the robot Wi-Fi and saves it as connection "v36": afterwards  nmcli con up v36  is enough.
 ip -br addr show wlp4s0
 # The laptop's Wi-Fi now has an address 85.85.85.x/24.
 ```
