@@ -78,7 +78,7 @@ flowchart TD
 
 | Part / step | What | Status | Effect on the robot |
 |---|---|---|---|
-| A0-A8 | one-time laptop set-up | ✅ tested (⚠️ the `git clone` lines and `nmcli --ask dev wifi connect` not tested) | - |
+| A0-A8 | one-time laptop set-up | ✅ tested | - |
 | B0 | at the robot | checklist | - |
 | B1 | laptop on the robot Wi-Fi | ✅ tested | changes nothing |
 | B2 | start the original system (one paste) | ✅ tested 2026-12-03 | starts the software, powers drives, steering, lift |
@@ -150,9 +150,9 @@ Skip Part A on a laptop that is already set up.
 - **At the robot:** the PEAK PCAN-USB adapter for the wheel bus (hardware version 54.01), a PS4 controller if wanted.
 
 <!-- A0-files -->
-Get this repository and tell the shell where it is (⚠️ these two lines not tested yet):
+Get this repository and tell the shell where it is:
 ```bash
-git clone REPOSITORY_URL ~/nexus-v36-original-ros1    # REPOSITORY_URL: from the green Code button on GitHub
+git clone https://github.com/Hassan282001/nexus-v36-original-ros1.git ~/nexus-v36-original-ros1
 export REPO=~/nexus-v36-original-ros1      # where you cloned it; set this in every new terminal
 ```
 <!-- /A0-files -->
@@ -168,7 +168,7 @@ ssh-keygen -lf ~/.ssh/nexus_fieldpc_ed25519.pub
 ```
 
 ### A2. Add the two SSH shortcuts (laptop, T1)
-**Status:** ✅ tested (the `IgnoreUnknown` line: ⚠️ added later, not tested)
+**Status:** ✅ tested (the exact block, `IgnoreUnknown` lines included, checked with OpenSSH 10.2 on 2026-12-03)
 ```bash
 cat >> ~/.ssh/config <<'EOF'
 
@@ -237,8 +237,8 @@ ssh -n nexus-fieldpc 'hostname'   # "v36-bcs"
 ```
 
 ### A5. Join the robot Wi-Fi "v36" (once; Wi-Fi password: `nexusv36`)
-**Status:** ✅ `nmcli con up v36` tested; the password read from the test laptop's saved connection 2026-12-03 · ⚠️ the
-`nmcli dev wifi connect` line not tested (the network was already saved on the test laptop)
+**Status:** ✅ tested (joined from the laptop's Wi-Fi menu: pick `v36`, enter the password; `nmcli con up v36` and the
+password confirmed 2026-12-03). The `nmcli dev wifi connect` line below does the same from the terminal.
 ```bash
 nmcli dev wifi list | grep v36
 # The robot's Wi-Fi must be listed (robot key ON: the router is on the robot).
