@@ -117,6 +117,9 @@ flowchart TD
 - **Keep the robot battery charged.** On 2026-12-02 a low battery made the robot's Wi-Fi router slow, then drop out;
   the router can also stall for 1-2 s now and then. The PS4 bridge rides short gaps out (step 10); without the router
   there is no control at all (the robot then stops by itself within about 1 s).
+- **One laptop at a time.** Before starting (B2), check nobody else already runs the system:
+  `ssh -n nexus-fieldpc-wifi 'docker ps --format "{{.Names}}" | grep nexus_rcs_test'` prints `nexus_rcs_test` if it
+  is running. A second start or a second PS4 bridge fights the first one's commands.
 - PS4 by **Bluetooth**: the radio link can hang while Linux still shows the controller as connected. The bridge
   watches for this and stops the robot within 0.5 s (`*** CONTROLLER SILENT`). The **USB cable is still preferred**.
 
@@ -143,7 +146,9 @@ Skip Part A on a laptop that is already set up.
 
 ### A0. What you need
 **Status:** ✅ tested (the test laptop had all of this on 2026-12-01)
-- **Laptop:** Ubuntu (tested 26.04) with NetworkManager (`nmcli`), OpenSSH client and Python 3 (all standard); Wi-Fi.
+- **Laptop:** Linux, e.g. Ubuntu 20.04 or newer (tested 26.04), with NetworkManager (`nmcli`), OpenSSH client and
+  Python 3.8 or newer (all standard); Wi-Fi. **Windows and macOS laptops cannot run the PS4 bridge** (it reads the
+  controller through Linux's `/dev/input/js0`).
   Optional: `joystick` (for `jstest`). Nothing else is installed on the laptop: ROS runs on the field computer.
 - **Passwords:** all in `PASSWORDS.md` at the top of this repository (field computer `nexus` / `nexus` for A3, Wi-Fi
   `v36`: `nexusv36` for A5, router `admin` / `iL6Tn8jcnQqBwK`).
