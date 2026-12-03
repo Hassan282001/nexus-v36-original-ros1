@@ -22,16 +22,17 @@ PS4 controller**, and the robot's current PLC jumper set-up with the steps to ru
 
 ## Quick start (details and every command: `docs/02_operating_guide.md`)
 
-Flags: ✅ tested on V3-6 (2026-12-01) · ⚠️ not tested yet.
+Flags: ✅ tested on V3-6 (2026-12-01 to 2026-12-03) · ⚠️ not tested yet. The few commands run every session are in
+the operating guide, Part B, "The short version".
 
 | # | What | Status |
 |---|---|---|
 | 1 | **Once per laptop:** clone this repository, create the SSH key and shortcuts, join the robot Wi-Fi `v36` (operating guide, Part A). The field computer's and the Wi-Fi passwords come from the team | ✅ (the `git clone` line ⚠️) |
 | 2 | **At the robot:** frame on stands, PEAK adapter in the field computer, PLC key switch on Manual, key ON | checklist |
-| 3 | **Start the original system** over SSH: container + CAN, `plc.launch`, `bcs-v3-6.launch` and `tf_tree_v36.launch`, then `auto-start.py` -> ENABLED_MANUAL (Part B, steps 1-7) | ✅ |
-| 4 | **Drive** with the PS4 controller through `tools/ps4_bridge` (step 10). The lift goes to 120 mm when teleop starts | ✅ |
+| 3 | **Start the original system** over SSH: container + CAN, `plc.launch`, `bcs-v3-6.launch` and `tf_tree_v36.launch`, then `auto-start.py` -> ENABLED_MANUAL (one paste: Part B, "The short version"; every step in detail: steps 1-7) | ✅ |
+| 4 | **Drive** with the PS4 controller: one command, `tools/ps4_bridge/ps4_teleop.sh` (step 10). The lift goes to 120 mm when teleop starts | ✅ |
 | 4b | or with the keyboard (step 9) | ⚠️ |
-| 5 | **Finish:** original shutdown, stop the container, copy the logs, then key off (step 11) | ⚠️ (copying logs ✅) |
+| 5 | **Finish:** PS button, key off. To keep the logs: original shutdown, stop the container, copy the logs first (step 11) | ✅ |
 
 The operating guide starts with a diagram of how the laptop, robot network and field computer connect, a diagram of one
 session, and a status table for every step.
@@ -42,6 +43,8 @@ session, and a status table for every step.
   E-stop buttons and the software E-stop do **not** cut power: **only the key switch does**.
 - The **field computer is powered from the robot**: the key switch also switches it off, and it empties `/tmp` at boot
   (copy the logs first).
+- **Every restart of the original system needs a key cycle** (key off at least 10 s): a restart with the robot still
+  powered fails, because the steering actuators latch an error the original software cannot clear.
 - **Starting teleop with the original software moves the lift by itself to 120 mm** (`frame_height_caller`).
 - The **arms are off** in everything this repository runs (`using_amc:=False`). The original start scripts `bin/teleop`,
   `bin/weeding` and `bin/actuators` first run `fetch_config` (rewrites the robot configuration from the old cloud) and
@@ -64,9 +67,11 @@ session, and a status table for every step.
 ├── tools/
 │   └── ps4_bridge/                    PS4 controller (laptop) -> original ROS 1 teleop topics; read-only PLC read
 │       ├── README.md
-│       ├── ps4_to_fieldpc.py          laptop side (standard library only)
-│       ├── ps4_bridge_ros1.py         field-computer side (runs inside the original Docker container)
-│       └── plc_read.py                read-only Modbus read of PLC registers 0-110
+│       ├── ps4_teleop.sh              the one command to start it (copies the files below into the container)
+│       ├── ps4_to_fieldpc.py          laptop side (standard library only); its control logic also runs in the container
+│       ├── ps4_bridge_ros1.py         field-computer side (runs inside the original Docker container; the control runs here)
+│       ├── plc_read.py                read-only Modbus read of PLC registers 0-110
+│       └── tests/                     offline tests of the bridge (no robot needed)
 └── robot_bcs/                         the ORIGINAL ROS 1 workspace (catkin), source only, commit 7a3843ede (2024-06-20)
 ```
 
@@ -105,14 +110,14 @@ secrets) is included although the original `.gitignore` lists it.
 - CAN: PEAK PCAN-USB adapters named by udev: `canslow` 500 kbit/s (wheel drives 1-4, steering 5-8, lift 9-12) and
   `canfast` 1 Mbit/s (12 AMC arm drives).
 
-## Status (as of 2026-12-01)
+## Status (as of 2026-12-03)
 
 | Part | Status |
 |---|---|
 | Original system, drive-only start (PLC, wheels, steering, lift) | ✅ works on V3-6 (ENABLED_MANUAL in 19 s) |
-| PS4 teleop through `tools/ps4_bridge` | ✅ works (on stands, up to 0.1 m/s; no drive faults) |
+| PS4 teleop through `tools/ps4_bridge` | ✅ works (on stands): both drive modes, steering held at standstill, speed levels, spin on the spot, lift; even steering motion checked in the CAN recording (2026-12-02); rides out short Wi-Fi gaps |
 | Keyboard teleop (`kb_teleop.launch`) | ⚠️ in the guide, not yet run |
-| Original shutdown (`shutdown.launch`) | ⚠️ in the guide, not yet run |
+| Original shutdown (`shutdown.launch`) | ✅ works (2026-12-02, reached `ST_SHUTDOWN`); a restart without a key cycle does not (see above) |
 | E-stop / PLC control | ❌ bypassed by the test jumper; steps to run through the PLC again: `docs/03_plc_estop_restore_plan.md` (⚠️ not done yet) |
 | Delta arms | ⚠️ not run; how the code drives them: `docs/01_ros1_system_overview.md` section 9 |
 | Autonomous driving, GPS, lidars, cameras, weeding | ⚠️ not run; how the code works: `docs/01_ros1_system_overview.md` sections 6-8 |

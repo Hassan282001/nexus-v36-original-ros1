@@ -62,7 +62,7 @@ flowchart TD
   S8["8 · watch the logs<br/>⚠️"]
   S9["9 · keyboard teleop<br/>⚠️"]
   S10["10 · PS4 teleop<br/>✅"]
-  S11["11 · shutdown, copy logs<br/>⚠️"]
+  S11["11 · shutdown, copy logs<br/>✅"]
   K(["key OFF"])
 
   B0 --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7
@@ -76,8 +76,8 @@ flowchart TD
   classDef ok fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a
   classDef todo fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
   classDef neutral fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
-  class S1,S2,S3,S4,S5,S6,S7,S10 ok
-  class S8,S9,S11 todo
+  class S1,S2,S3,S4,S5,S6,S7,S10,S11 ok
+  class S8,S9 todo
   class B0,K neutral
 ```
 
@@ -99,12 +99,13 @@ flowchart TD
 | 3 | read-only checks | ✅ tested | changes nothing |
 | 4 | container, CAN port, recording | ✅ tested | starts the container, switches the CAN port on |
 | 5 | PLC side (`plc.launch`) | ✅ tested | first PLC writes |
+| 5b | larger counter-steer angle (optional) | ✅ tested 2026-12-02 and 2026-12-03 | one setting of the base controller, this run only |
 | 6 | drive software (`bcs-v3-6.launch`, `tf_tree_v36.launch`) | ✅ tested | nothing moves |
 | 7 | enable (`auto-start.py`) -> ENABLED_MANUAL | ✅ tested | powers drives, steering, lift |
 | 8 | watch the logs live | ⚠️ not tested | changes nothing |
 | 9 | keyboard teleop | ⚠️ not tested | moves the robot and the lift |
-| 10 | PS4 teleop | ✅ tested (19:49-19:53 and 20:06 UTC) | moves the robot and the lift |
-| 11 | shutdown, copy logs, key off | ⚠️ `shutdown.launch`, `docker stop`, `rm` not tested; ✅ copying logs with `scp` tested | stops everything |
+| 10 | PS4 teleop (`ps4_teleop.sh`) | ✅ tested: 2026-12-01; every control 2026-12-02; last version 2026-12-02 night (CAN checked) and 2026-12-03 | moves the robot and the lift |
+| 11 | shutdown, copy logs, key off | ✅ `shutdown.launch` and `docker stop` (2026-12-02), packing and copying the logs; ⚠️ the `rm` line not tested | stops everything |
 | Part D | read-only commands while running | ✅ most used on 2026-12-01 | changes nothing |
 
 ---
@@ -122,9 +123,14 @@ flowchart TD
 - The arms stay off in everything below (`using_amc:=False`). Never start `rcs-v3-6.launch`, `bin/actuators`,
   `bin/weeding`; never run `bin/teleop` or `fetch_config` as they are (the scripts first run `fetch_config`, which rewrites the robot
   configuration from the old cloud, and they delete stopped containers).
-- PS4 by **Bluetooth**: if the radio link drops silently, Linux keeps the last stick/trigger values for a few seconds,
-  so the robot can keep its last speed that long. **Prefer the USB cable** for the controller; with Bluetooth keep the
-  speed low.
+- **Every restart of the original system needs a key cycle** (key off at least 10 s). If the software is stopped
+  while the robot stays powered, the steering actuators latch "heartbeat lost" (LINAK error 5) and the next start
+  crashes the drive software (step 7 ends in `ST_DISABLED`; seen 2026-12-02). A key-off alone, without step 11, is fine.
+- **Keep the robot battery charged.** On 2026-12-02 a low battery made the robot's Wi-Fi router slow, then drop out;
+  the router can also stall for 1-2 s now and then. The PS4 bridge rides short gaps out (step 10); without the router
+  there is no control at all (the robot then stops by itself within about 1 s).
+- PS4 by **Bluetooth**: the radio link can hang while Linux still shows the controller as connected. The bridge
+  watches for this and stops the robot within 0.5 s (`*** CONTROLLER SILENT`). The **USB cable is still preferred**.
 
 ### Names used below
 | Name | What it is |
@@ -271,8 +277,9 @@ nmcli con add type ethernet ifname eno1 con-name wired-dhcp ipv4.method auto ipv
 ### A8. Scripts the guide uses (in this repository)
 | File | What |
 |---|---|
-| `$REPO/tools/ps4_bridge/ps4_to_fieldpc.py` | laptop side of the PS4 bridge (reads the controller) |
-| `$REPO/tools/ps4_bridge/ps4_bridge_ros1.py` | field side (copied into the container in step 10) |
+| `$REPO/tools/ps4_bridge/ps4_teleop.sh` | **starts the PS4 bridge** (step 10): copies the two Python files below into the container and connects |
+| `$REPO/tools/ps4_bridge/ps4_to_fieldpc.py` | laptop side of the PS4 bridge (reads the controller); its control logic also runs in the container |
+| `$REPO/tools/ps4_bridge/ps4_bridge_ros1.py` | field side (the control runs here, inside the container) |
 | `$REPO/tools/ps4_bridge/plc_read.py` | read-only PLC register read |
 
 ---
@@ -283,6 +290,37 @@ nmcli con add type ethernet ifname eno1 con-name wired-dhcp ipv4.method auto ipv
 ```bash
 export REPO=~/nexus-v36-original-ros1      # change to the folder where you cloned this repository
 ```
+
+### The short version (what is run every session)
+**Status:** ✅ tested 2026-12-03 (start-up block + PS4), on stands
+Every step below (1-11) in detail, with what to expect, is further down; this is the same start-up without the checks,
+log files and CAN recording. At the robot first: frame on stands, PEAK adapter in, PLC key switch on Manual, someone at
+the key. Laptop on the robot Wi-Fi `v36`.
+
+**1. Key ON**, wait 2-3 minutes (field computer and robot Wi-Fi start).
+
+**2. T1: start the original system** (one paste, about 1.5 minutes; it prints the container ID and two harmless
+`bash:` warnings):
+```bash
+ssh -n nexus-fieldpc-wifi 'cd /srv/robot-bcs && docker-compose run -d --rm --name nexus_rcs_test rcs; sleep 2'
+ssh -n nexus-fieldpc-wifi 'docker exec nexus_rcs_test ip link set canslow up type can bitrate 500000'
+ssh -n nexus-fieldpc-wifi 'screen -dmS nx_plc docker exec -it nexus_rcs_test bash -ic "roslaunch nexus_launch plc.launch using_amc:=False auto_start:=True"; sleep 15'
+ssh -n nexus-fieldpc-wifi 'docker exec nexus_rcs_test bash -ic "rosparam set /nexus/base_controller_node/min_curvature_radius 4.95"'
+ssh -n nexus-fieldpc-wifi 'screen -dmS nx_mobility docker exec -it nexus_rcs_test bash -ic "roslaunch nexus_launch bcs-v3-6.launch base_controller:=True base_broadcast_transform:=True wheel_increments:=3 exclusions:=[]"; screen -dmS nx_tf docker exec -it nexus_rcs_test bash -ic "roslaunch nexus_static_transforms tf_tree_v36.launch bed_height:=3"; sleep 20'
+ssh -n nexus-fieldpc-wifi 'screen -dmS nx_autostart docker exec -it nexus_rcs_test bash -ic "rosrun nexus_state_machine auto-start.py"; sleep 30'
+```
+Optional check that it worked (expect `701 05`, `702 05`, `703 05`, `704 05`):
+```bash
+ssh -n nexus-fieldpc-wifi 'timeout 2 candump canslow,700:7F0 | awk "{print \$2, \$4}" | sort | uniq -c'
+```
+**3. T2: drive** (controller connected, USB cable preferred; **the lift goes to 120 mm when this starts**):
+```bash
+$REPO/tools/ps4_bridge/ps4_teleop.sh --cs-min-radius 4.95
+```
+Controls: step 10. If the wheels do not respond: the start-up failed; key off at least 10 s, key on, and paste block 2
+again.
+
+**4. Finish:** PS button (or Ctrl-C) in T2, then key off. To keep the logs, run step 11 before the key-off.
 
 ### B0. At the robot, before anything
 **Status:** checklist
@@ -363,6 +401,18 @@ ssh nexus-fieldpc-wifi 'screen -dmS nx_plc -L -Logfile /tmp/nexus_test/plc_$(dat
 # STOP HERE if it shows ST_DISABLED (a Class 3 error such as a pressed E-stop): go to step 11.
 ```
 
+### Step 5b (optional). Larger counter-steer angle (T1). Before step 6
+**Status:** ✅ tested 2026-12-02 and 2026-12-03 (still 4.95 after step 6) · changes one setting of the original base controller for this run only
+What it does: sets the base controller's smallest counter-steer turning radius from its code default 5.5 m to
+4.95 m, so counter-steer reaches 18.6 deg on the inner wheel instead of 16.4 deg (actuator about 4 mm from its fully
+retracted end, like Ackermann's 3 mm). No file is changed: the parameter lives in the ROS master inside the test
+container and is gone when the container stops. It must be set before step 6, because the base controller reads it
+only when it starts.
+```bash
+ssh nexus-fieldpc-wifi 'docker exec nexus_rcs_test bash -ic "rosparam set /nexus/base_controller_node/min_curvature_radius 4.95; rosparam get /nexus/base_controller_node/min_curvature_radius"'
+# Expect: 4.95. Then step 6 as usual, and start the bridge (step 10) with --cs-min-radius 4.95.
+```
+
 ### Step 6. Start the drive software and the robot geometry (T1). Nothing moves yet
 **Status:** ✅ tested · nothing moves
 ```bash
@@ -422,40 +472,75 @@ hangs or stops with an error at start, that is the first suspect: use the PS4 br
 | **space** | **do not use**: it calls the software E-stop, which acts through the bypassed E-stop contactor |
 | Ctrl-C | quit |
 
-### Step 10. Drive with the PS4 CONTROLLER (our bridge; T1 then T2)
-**Status:** ✅ tested (2026-12-01, 19:49-19:53 and 20:06 UTC, on stands, up to 0.1 m/s) · moves the robot and the lift
+### Step 10. Drive with the PS4 CONTROLLER (our bridge; T2)
+**Status:** ✅ tested: driving (2026-12-01); every control (2026-12-02); the last version, with the control on the
+field side, 2026-12-02 23:33-23:40 UTC (CAN recording: 23 steering motions per wheel, each one continuous; lift
+stops without coming back) and 2026-12-03 · moves the robot and the lift
 **The lift goes to 120 mm when this starts.** Connect the controller to the laptop first (USB cable preferred;
 Bluetooth: press PS, it reconnects).
 ```bash
-# T1: check the controller and copy the field side of the bridge into the container (every new container)
+# T2: check the controller, then start the bridge (leave this terminal open while driving)
 ls -l /dev/input/js0
-# Must exist. "No such file" = controller not connected.
-grep -B1 "Wireless Controller" /proc/bus/input/devices | grep -o "Bus=000[35]" | head -1
-# Bus=0003 = USB, Bus=0005 = Bluetooth.
-ssh nexus-fieldpc-wifi 'docker exec -i nexus_rcs_test sh -c "cat > /tmp/ps4_bridge_ros1.py"' < $REPO/tools/ps4_bridge/ps4_bridge_ros1.py
-# Copies the field-side script into the container's /tmp (gone when the container stops). No output = done.
-```
-```bash
-# T2: start the bridge (one long line; leave this terminal open while driving)
-cd ~/test_logs/$(date +%F)_field_pc && T=$(date +%H%M) && python3 -u $REPO/tools/ps4_bridge/ps4_to_fieldpc.py 2> >(tee -i ps4_laptop_$T.txt >&2) | ssh nexus-fieldpc-wifi 'docker exec -i nexus_rcs_test bash -c "source /work/devel/setup.bash && exec python3 -u /tmp/ps4_bridge_ros1.py"' 2>&1 | tee -i ps4_field_$T.txt
-# Left part (laptop): reads the controller and sends "speed turn" 20 times a second into the SSH link.
-# Right part (field computer): publishes the same topics as the keyboard teleop. Both logs are saved on the laptop.
-# Expect: "controller /dev/input/js0 open", "[field] ps4_bridge running", then "ARMED" once both triggers are released.
-# Faster or slower: add --vmax 0.05 --wmax 0.05 after ps4_to_fieldpc.py (the field side caps both at 0.15).
+# Must exist. "No such file" = controller not connected (USB cable preferred; Bluetooth: press PS).
+$REPO/tools/ps4_bridge/ps4_teleop.sh
+# It first copies the two bridge files into the container's /tmp if they are not there yet ("field side: ... is
+# up to date" / "copying ..."), then connects. The control runs on the field side; the laptop sends what the
+# hands do and shows what the robot reports.
+# After step 5b: add --cs-min-radius 4.95. Lower top speed level: add --max-speed 0.2. Direct cable: put
+# PS4_HOST=nexus-fieldpc in front of the command. Logs: ~/test_logs/<date>_field_pc/ps4_{laptop,field}_<time>.txt
+# Expect: "[field] ps4_bridge running (control here; ...)", "LINK UP", "fast path (UDP port 47810): active", and a
+# state line such as "counter-steer | level 0.05 m/s | steer to +0.0 deg, wheels +0.0 | lift 120 mm".
+# "*** LINK LATE" = the robot has had no input for 0.6 s (it goes on with a steering motion for up to 2 s and
+# stops driving after 0.5 s). "*** LINK LOST" = SSH ended: a new try every 3 s; the drive mode and speed level
+# come back, the steering starts straight, release both triggers to re-arm. PS button or Ctrl-C ends it.
+# Lift up = larger mm instead: add --lift-invert.
 ```
 | Control | Effect |
 |---|---|
-| R2 / L2 | forward / backward, more trigger = faster, up to 0.1 m/s |
-| left stick left/right, with R2 or L2 held | turn while driving, up to 0.1 rad/s |
-| Cross held + left stick | turn on the spot (wheels first turn about 52 deg) |
-| let go of everything | stop |
+| R2 / L2 | drive forward / backward; more trigger = faster, up to the speed level |
+| left stick left / right | **hold**: the wheels turn evenly at the steering actuators' own speed (about 4 deg/s); **let go**: they stop within about 1 deg and stay there, also standing still |
+| Square | wheels straight again (also leaves spin mode) |
+| Triangle | drive mode: counter-steer (front and rear wheels opposite; starts in this mode) <-> Ackermann (car-like: front wheels steer forward, rear wheels steer backward). The wheels go straight on a change |
+| L1 / R1 | speed level down / up: 0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50 m/s (starts at 0.05; one step per press) |
+| Cross (X) | spin-on-the-spot mode on / off. The wheels turn to 52 deg and wait. It spins only while R2 or L2 is held: stick left / right = direction, trigger = how fast |
+| D-pad up / down | **hold**: the lift moves up / down continuously (about 38 mm/s); **let go**: it stops (6-14 mm further, without springing back). Only while the robot stands still; driving is held while the lift moves |
+| Share | lift back to its default height, 120 mm |
 | Circle | stop, and stay stopped until both triggers are released |
 | PS button | quit the bridge (the robot gets zeros, then the bridge ends) |
-If the bridge, SSH or Wi-Fi stops, the wheels stop within about 1.5 s, as long as the field computer runs: the base
-controller sets the speed to 0 one second after the last command it got (twist_mux simply stops forwarding). A silent Bluetooth drop can take a few seconds longer (section 0).
+
+The laptop terminal shows the state the robot reports, e.g. `Ackermann | level 0.15 m/s | steer to +10.8 deg front,
+wheels +6.3 | lift 120 mm` (where the steering is going, where the wheels are, measured), and
+`NOT ARMED: release both triggers` while it waits to be armed. Mode changes, speed levels and lift targets appear as
+`[field]` lines (they come from the field side, where the control runs).
+
+Limits that come from the original software and the steering actuators (unchanged): Ackermann steers up to 19 deg;
+counter-steer up to about 16 deg (5.5 m smallest turning radius; 18.6 deg with step 5b and --cs-min-radius 4.95). The wheel is straight at 66 mm on a 0-300 mm
+actuator, so it turns about 70 deg one way (spin uses that side) but only 19.9 deg the other way, which the inner
+wheels need in a turn: at Ackermann full lock the inner actuator was at 3.1 mm on 2026-12-02. For tight turns use
+spin mode.
+Standing still, counter-steer cannot hold an angle under about 7.8 deg (the original base controller ignores
+the small yaw rate this would need): the stick goes from straight directly to 7.8 deg and back (one continuous
+wheel motion: the bridge follows the measured wheel angles), smaller angles work only while driving, and if the robot stops with a smaller angle the wheels go straight until it moves again.
+The drive mode changes only with Triangle. In Ackermann the axle that leads steers (front wheels forward, rear
+wheels backward: original behaviour); after a change of direction with the wheels turned, the bridge waits with the
+robot standing until the steering has moved to the other axle (up to 5 s at full lock). To hold the steering at standstill the bridge sends a tiny speed that the CAN node
+rounds to 0 rpm, so the wheels do not turn.
+
+**Lift direction:** D-pad **down** lowers the frame (larger mm), D-pad **up** raises it (smaller mm): confirmed on
+V3-6 (2026-12-02). If it is the other way round on another robot, add `--lift-invert` to the `ps4_teleop.sh` command.
+
+**If the link to the robot stalls** (Wi-Fi gap): after 0.5 s without input the robot stops driving and the lift
+stops; a steering motion with the stick held goes on for up to 2 s, then stops too. The laptop shows `*** LINK LATE`,
+and `link OK again` when input arrives. **If the link is lost** (SSH ends, noticed after about 6 s): `*** LINK LOST`,
+a new try every 3 s; the drive mode and speed level come back, the steering starts straight, release both triggers to
+re-arm. If the laptop side ends, the field side sends zeros and ends; behind it twist_mux drops the input after 0.5 s
+and the base controller sets zero after 1 s. **If the controller's Bluetooth link hangs** (it can stay "connected"
+while sending nothing): `*** CONTROLLER SILENT` within 0.5 s and the robot stops; press PS on the controller or use its
+USB cable.
 
 ### Step 11. Shut down, copy the logs, key off (T1). Quit the teleop first (PS button / Ctrl-C)
-**Status:** ⚠️ `shutdown.launch`, `docker stop` and the `rm` line not tested (on 2026-12-01 the key was turned off instead) · ✅ copying the logs with `scp` tested
+**Status:** ✅ `shutdown.launch` (reached `ST_SHUTDOWN`) and `docker stop` tested 2026-12-02; ✅ packing and copying the
+logs tested 2026-12-02 · ⚠️ the `rm` line not tested. Not needed if you do not want the logs: a key-off alone is fine.
 ```bash
 ssh nexus-fieldpc-wifi 'docker exec nexus_rcs_test bash -ic "roslaunch nexus_launch shutdown.launch"; tail -n 6 $(ls -t /tmp/nexus_test/plc_*.log | head -1)'
 # Original shutdown: calls /nexus/shutdown_robot (30 s limit): halts lift and steering, disables the drives, PLC
@@ -463,10 +548,12 @@ ssh nexus-fieldpc-wifi 'docker exec nexus_rcs_test bash -ic "roslaunch nexus_lau
 ssh nexus-fieldpc-wifi 'docker stop nexus_rcs_test; sleep 2; screen -S nx_candump -X quit; screen -ls; docker ps --format "{{.Names}}" | grep nexus_rcs || echo "container gone"'
 # Stops every launch in the container (it deletes itself), ends the CAN recording. Expect "No Sockets found" and
 # "container gone".
-scp -r nexus-fieldpc-wifi:/tmp/nexus_test ~/test_logs/$(date +%F)_field_pc/fieldpc_logs_$(date +%H%M)
-# Copies the CAN recording and all launch logs to the laptop. DO THIS BEFORE THE KEY GOES OFF (/tmp is emptied at boot).
-ssh nexus-fieldpc-wifi 'rm -rf /tmp/nexus_test'
-# Optional: clears the field computer's log folder once the copy is checked (ls the laptop copy first).
+ssh nexus-fieldpc-wifi 'cd /tmp && tar czf nexus_test.tgz nexus_test && ls -la nexus_test.tgz'
+scp nexus-fieldpc-wifi:/tmp/nexus_test.tgz ~/test_logs/$(date +%F)_field_pc/ && tar tzf ~/test_logs/$(date +%F)_field_pc/nexus_test.tgz
+# Packs the CAN recording and all launch logs (2.5 hours on 2026-12-02: 120 MB -> 14 MB) and copies them to the laptop.
+# DO THIS BEFORE THE KEY GOES OFF (/tmp is emptied at boot). Over the robot Wi-Fi it can take a few minutes.
+ssh nexus-fieldpc-wifi 'rm -rf /tmp/nexus_test /tmp/nexus_test.tgz'
+# Optional: clears the field computer's log folder once the copy is checked.
 ssh nexus-fieldpc-wifi 'python3 -' < $REPO/tools/ps4_bridge/plc_read.py | tee -a plc_registers.txt
 # Optional read-only PLC read: 61, 64, 65, 94 should be 0 again.
 ```
@@ -477,7 +564,7 @@ normal network if you want: `nmcli con up eduroam`.
 
 ## Part C. When something goes wrong
 
-| Symptom | What it means | What to do | Seen on 2026-12-01? |
+| Symptom | What it means | What to do | Seen on the robot? |
 |---|---|---|---|
 | `ssh: ... No route to host` | the field computer is not on the robot network (off, starting, or its `eno1` cable out) | check its power and cable; wait 1-2 min after a power-up | ✅ yes |
 | `Bad configuration option: warnweakcrypto` | an older OpenSSH that does not know the option | add the line `IgnoreUnknown WarnWeakCrypto` above it in `~/.ssh/config` (part A2), or delete the `WarnWeakCrypto` line | no |
@@ -493,9 +580,14 @@ normal network if you want: `nmcli con up eduroam`.
 | `Waiting for BCS sync service` never ends | step 6 not running or failed | look at `mobility_*.log` | no |
 | step 7 does not reach ENABLED_MANUAL | a drive or LINAK did not start | read `plc_*.log` and `mobility_*.log`; step 11 | no |
 | bridge prints `cannot open /dev/input/js0` | controller not connected | USB cable or press PS (Bluetooth); `ls /dev/input/js0` | no |
-| bridge never prints `ARMED` | a trigger is reported as pressed | press and release R2 and L2 fully | no |
+| the state line says `NOT ARMED: release both triggers` | a trigger is reported as pressed, or the bridge has just (re)connected | press and release R2 and L2 fully | ✅ yes (normal after every start) |
+| `*** LINK LATE` now and then | the robot Wi-Fi stalls for 1-2 s; the robot stops driving after 0.5 s and goes on when input arrives | nothing; if it is frequent, check the robot battery and the router | ✅ yes (2026-12-02) |
+| `*** LINK LOST`, then `*** NO LINK to the robot` | the robot Wi-Fi is gone (router off or restarting) | `nmcli con up v36`; check the robot battery (a low battery made the router drop on 2026-12-02); the bridge reconnects by itself | ✅ yes (2026-12-02) |
+| `*** CONTROLLER SILENT` | the controller's Bluetooth link hangs while it still shows as connected | press PS on the controller, or plug in its USB cable | ✅ yes (2026-12-02) |
+| `[field] ... missing or incomplete in the container` | a bridge file in the container is missing or half-copied | start with `ps4_teleop.sh` (it copies both files); check the Wi-Fi | ✅ yes (2026-12-02, older start command) |
 | keyboard keys do nothing | the terminal window does not have focus, or the PS4 bridge is also running | click into T2; run only one teleop | no |
 | the lift moves when teleop starts | original behaviour (`frame_height_caller` sends it to 120 mm) | expected; keep clear | ✅ yes |
+| step 7 ends in `ST_DISABLED` after `LINAK_STEERING ... Runtime Software Error`; `mobility_*.log` shows `bcs_can ... process has died [exit code -11]` | the steering actuators latched **LINAK error 5 (heartbeat lost)** when the previous run stopped while the robot stayed powered (status frames 0x185-0x188, byte 4 = 05); the original software crashes on it | stop the container, **copy the logs**, key off at least 10 s, key on, wait 2 min, start again from step 3. **Every restart of the original system needs this key cycle** | ✅ yes (2026-12-02 20:35) |
 | anything unexpected moves | | **key switch off** | - |
 
 ---
