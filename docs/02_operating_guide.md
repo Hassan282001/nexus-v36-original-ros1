@@ -125,7 +125,7 @@ flowchart TD
 |---|---|
 | laptop | the laptop you work from (tested with Ubuntu 26.04) |
 | field computer | the robot's original computer, hostname `v36-bcs`, user `nexus` (password `nexus`, only needed once in A3), robot-network address 85.85.85.10 |
-| `v36` | the robot's Wi-Fi, password `nexusv36` (router 85.85.85.1, admin page `http://85.85.85.1`, login `admin` / `iL6Tn8jcnQqBwK`); the laptop gets an address 85.85.85.x |
+| `v36` | the robot's Wi-Fi, password `nexusv36` (router 85.85.85.1, admin page `https://85.85.85.1/admin/`, login `admin` / `iL6Tn8jcnQqBwK`); the laptop gets an address 85.85.85.x |
 | `nexus-fieldpc-wifi` / `nexus-fieldpc` | SSH shortcuts on the laptop: over the robot Wi-Fi / over a direct cable |
 | `nexus_rcs_test` | the Docker container in which the original ROS 1 software runs (removes itself when stopped) |
 | `canslow` | the CAN port of the PEAK adapter on the field computer, 500 kbit/s: wheel drives 1-4, steering 5-8, lift 9-12 |
@@ -574,6 +574,8 @@ normal network if you want: `nmcli con up eduroam`.
 | Symptom | What it means | What to do | Seen on the robot? |
 |---|---|---|---|
 | `ssh: ... No route to host` | the field computer is not on the robot network (off, starting, or its `eno1` cable out) | check its power and cable; wait 1-2 min after a power-up | ✅ yes |
+| SSH accepts the key or password, then hangs and drops after 120 s; or the field computer's screen stops at "A start job is running for" Docker / snapd / System Security Services / WireGuard | the field computer's **disk is full** (on 2026-11-27 a container log grew to 657 GB) | `docs/04_field_computer_recovery.md` section 6 | ✅ yes (fixed 2026-12-01; log cap installed) |
+| robot devices (PLC, cameras) stop answering from the field computer while a laptop is cabled to it | the field computer has a second address on 85.85.85.0/24 (e.g. from a laptop's internet sharing) and routes the robot network down the laptop cable | `ssh -n nexus-fieldpc 'ip route get 85.85.85.24'` must say `dev eno1`; otherwise switch the sharing off and `sudo ip -4 addr flush dev <that port>` on the field computer (password `nexus`; `docs/04_field_computer_recovery.md` section 7) | ✅ yes |
 | `Bad configuration option: warnweakcrypto` | an older OpenSSH that does not know the option | add the line `IgnoreUnknown WarnWeakCrypto` above it in `~/.ssh/config` (part A2), or delete the `WarnWeakCrypto` line | no |
 | no `PEAK System PCAN-USB` in step 3, or it shows as `canfast` / `can0` instead of `canslow` | adapter not plugged in, or a different PEAK adapter: the field computer names them by their hardware version (54.01/56.01 = `canslow`, 54.02/56.02 = `canfast`) | plug the original wheel-bus adapter in firmly; with another adapter use its name in the commands, at 500 kbit/s | ✅ yes (adapter not plugged in) |
 | `ssh: ... Connection timed out` | the laptop is not on `v36` (Wi-Fi fell back to eduroam) | `nmcli con up v36` | ✅ yes |

@@ -37,7 +37,7 @@
 | Restart | **needs a key cycle** (key off at least 10 s): if the software stops while the robot stays powered, the steering actuators latch LINAK error 5 (heartbeat lost), and the next start crashes `bcs_can` (SIGSEGV) -> `ST_DISABLED` | logs and CAN 2026-12-02 |
 | Teleop speeds | keyboard starts at **0.05 m/s, 0.05 rad/s**; PS4 bridge: speed levels 0.05-0.50 m/s (L1/R1), capped at 0.5 | `kb_teleop.launch`, `tools/ps4_bridge` |
 | GPS | 3 Swift Navigation RTK receivers: mid 85.85.85.60, left .61, right .62 (TCP 55555) | section 7.1 |
-| Lidars | 2 SICK TiM5xx: front 85.85.85.55, back .56; pause at < 2.0 m for 2 s, release after 30 s clear; inactive at start on V3-6 | section 7.3 |
+| Lidars | 2 SICK TiM5xx (TiM561 on V3-6): front 85.85.85.55, back .56; pause at < 2.0 m for 2 s, release after 30 s clear; inactive at start on V3-6 | section 7.3 |
 | Cameras | 3 overhead Framos (Intel RealSense) cameras, one per arm; detection on 3 GPU computers (.110/.120/.130) | section 8 |
 | Autonomous driving speed | 0.05 m/s by default | section 6 |
 
@@ -403,6 +403,9 @@ Not run on V3-6 so far; everything here is read from the code and the `bin/weedi
 
 ## 7. Position and safety sensors
 
+What the sensors themselves reported on 2026-12-01 (no GPS fix, left GPS antenna not detected, lidars healthy), and a
+sensor-only start: `docs/06_sensors_and_gpu_computers.md`.
+
 ### 7.1 GPS (`nexus_localization/swiftnav_ros`)
 | Part | What it does | Where |
 |---|---|---|
@@ -447,7 +450,9 @@ actuator's `feedback`. Arm and camera topics are only watched for the arms in us
 
 ## 8. Cameras, detection and SLAM (the weeding "eyes")
 
-Not run on V3-6 so far.
+Not run on V3-6 so far. The cameras are **Framos D435e** (GigE) at 85.85.85.111 (right), .121 (mid), .131 (left), one per
+GPU computer; **.110 is gpu-right and .130 is gpu-left**. What runs on the GPU computers (image `ml/aaeon-boxer:3.3.0`:
+camera driver + detector) and its probable dependency on the old cloud: `docs/06_sensors_and_gpu_computers.md` section 4.
 
 | Part | What it does | Where |
 |---|---|---|
