@@ -2,10 +2,14 @@
 """PS4 controller on the laptop -> commands for the ORIGINAL ROS 1 system on the field computer.
 
 Laptop side (standard library only). Reads /dev/input/js0 (DualShock 4, Linux hid-playstation numbering as
-jstest shows it) and sends one line "<linear> <angular> <mode> <lift>" 20 times a second to
-ps4_bridge_ros1.py inside the field computer's bcs container, which publishes it like the original keyboard
-teleop. Nothing in the original (BCS) code is changed.
+jstest shows it). With --ssh (the normal way, via ps4_teleop.sh) it sends the RAW controller state as numbered
+input lines "i <seq> ..." to ps4_bridge_ros1.py inside the field computer's bcs container, over the SSH link and
+as UDP datagrams; the CONTROL LOGIC (class Bridge below) runs there: ps4_bridge_ros1.py imports this file from
+the container's /tmp and publishes like the original keyboard teleop. The field side sends a status line back
+10 times a second, shown here. Nothing in the original (BCS) code is changed.
+This file must stay Python 3.8 compatible: the Noetic container runs it with Python 3.8.
 
+The commands the Bridge computes (one set per 50 ms tick; printed as lines in the no --ssh mode):
   <linear>   m/s for the base controller (cmd_vel linear.x)
   <angular>  mode C: yaw rate in rad/s; mode A: steering angle in rad (the base controller reads it that way)
   <mode>     C = counter-steer (out-of-phase), A = Ackermann (in-phase). It changes ONLY with Triangle.
@@ -16,7 +20,7 @@ Two ways to run it:
   --ssh HOST   (normal, used by ps4_teleop.sh) this script starts the SSH link to the field side itself, shows
                when the link is late or lost, and reconnects every 3 s. Drive mode and speed level are kept
                over a reconnect; the steering starts straight and both triggers must be released to re-arm.
-  no --ssh     lines go to stdout (for a pipe or for tests). Exit code 3 = pipe closed, 4 = controller lost.
+  no --ssh     command lines go to stdout (for tests only; the field side does not accept them). Exit code 3 = pipe closed, 4 = controller lost.
 
 Controls
   R2 / L2            drive forward / backward; more trigger = faster, up to the speed level
@@ -42,17 +46,18 @@ What the original code and the steering actuators fix:
   - Ackermann (in-phase): angle up to 0.33 rad = 18.9 deg (base_controller_inphase.cpp:194-198). The axle
     that leads in the direction of travel steers: forward the FRONT wheels, backward the REAR wheels
     (base_controller_inphase.cpp:63-103). When the direction changes with the wheels turned, the bridge
-    first lets the steering move to the other axle with the robot standing (angle / 4 deg/s + 0.5 s) and
+    first lets the steering move to the other axle with the robot standing (angle / 4 deg/s + 0.3 s, or as soon as the measured wheel angles show it is done) and
     only then drives: otherwise the robot would start with both axles half way (CAN 21:52:29).
   - Counter-steer (out-of-phase): the base controller keeps the turning radius at min_curvature_radius or
     more (code default 5.5 m = 16.4 deg; 4.95 m = 18.6 deg when the parameter is set before the base
     controller starts and --cs-min-radius 4.95 is given here). STANDING STILL it cannot hold an angle under
-    about 7.7 deg: it ignores yaw rates of 1e-5 rad/s or less, and a larger one would turn the wheels. So,
-    standing still, the stick goes from straight directly to 7.7 deg and from 7.7 deg directly back to
+    about 7.8 deg (with --cs-min-radius 4.95; printed at start): it ignores yaw rates of 1e-5 rad/s or less,
+    and a larger one would turn the wheels. So, standing still, the stick goes from straight directly to that
+    angle and from it directly back to
     straight; while driving every angle works. If the robot stops with a smaller angle, the wheels go
     straight and the angle comes back when it moves again. These steps are steps of the target only: the
     wheels travel them at their own 4 deg/s and the target moves on as soon as the (estimated) wheel position
-    has caught up, so pushing the stick from straight gives one continuous motion. The bridge NEVER changes the drive mode to work
+    has caught up (measured wheel angles from the field side), so pushing the stick from straight gives one continuous motion. The bridge NEVER changes the drive mode to work
     around this (a version of 2026-12-02 did, and the wheels switched between front-only and counter-steer).
   - Straight = 66 mm on a 0-300 mm actuator: each wheel turns about 70 deg one way (spin uses this side) but
     only 19.9 deg the other way, and in a turn the inner wheels need the short side.

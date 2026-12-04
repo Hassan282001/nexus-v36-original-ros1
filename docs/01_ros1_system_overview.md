@@ -563,7 +563,7 @@ the compressor is not enabled (`PLCStateMachine.cpp:74-96, 168-190`).
 | A watched topic too slow (arms, cameras, GPS, wheels) | pause | section 7.4 |
 | Operator interface stops pinging (0.5 s) | autonomous driving paused | section 6 |
 | **Any of these pauses while teleop drives** | **no effect on the keyboard / PS4 input** (priority 100 above the pause server's 95) | section 7.5 |
-| Computer / software dies (Manual mode) | PLC keeps its outputs; with the jumpers the drives keep power. Auto mode: the PLC is meant to drop outputs when the heartbeat (86) stops (HMI text; not tested) | |
+| Computer / software dies (Manual mode) | PLC keeps its outputs; with the jumpers the drives keep power. Auto mode: the PLC drops outputs after 4 missed heartbeats (86, every 500 ms), as read in the V3-6 PLC program 04.07B (the robot runs 04.06; not tested on the robot) | |
 
 ## 11. Weak points found in the code (for the team)
 

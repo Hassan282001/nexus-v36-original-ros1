@@ -31,7 +31,7 @@ Flags: ✅ tested on V3-6 (2026-12-01 to 2026-12-03) · ⚠️ not tested yet. A
 
 | # | What | Where | Status |
 |---|---|---|---|
-| 1 | **Once per laptop:** clone this repository, create the SSH key and shortcuts, join the robot Wi-Fi `v36`. Every password: [`PASSWORDS.md`](PASSWORDS.md) | guide Part A | ✅ (the `git clone` line ⚠️) |
+| 1 | **Once per laptop:** clone this repository, create the SSH key and shortcuts, join the robot Wi-Fi `v36`. Every password: [`PASSWORDS.md`](PASSWORDS.md) | guide Part A | ✅ |
 | 2 | **At the robot:** frame on stands, PEAK adapter in the field computer, PLC key switch on Manual, key ON, wait 2-3 minutes | B0 | checklist |
 | 3 | **T1:** laptop on `v36`, then start the original system: **one paste** (container + CAN, `plc.launch`, `bcs-v3-6.launch`, `tf_tree_v36.launch`, `auto-start.py` -> ENABLED_MANUAL) | B1, B2 | ✅ |
 | 4 | **T2:** drive with the PS4 controller: **one command**, `tools/ps4_bridge/ps4_teleop.sh` (controls in B3). The lift goes to 120 mm when it starts | B3 | ✅ |
@@ -136,6 +136,13 @@ secrets) is included although the original `.gitignore` lists it.
 | Sensor hardware (probed read-only, 2026-12-01) | ✅ lidars and the 3 depth cameras healthy; ⚠️ the 3 GPS receivers have no fix and the left one reports no antenna; RTK corrections came from the old internet service (`docs/06_sensors_and_gpu_computers.md`) |
 | Field computer boot | ✅ fixed on 2026-12-01: a 657 GB container log had filled the disk; Docker log cap installed (`docs/04_field_computer_recovery.md`) |
 | Old company cloud (VPN, tunnels, telemetry, image registry) | ❌ gone; the services that call it still run and fail (`docs/05_robot_network_survey.md` section 6) |
+
+## How this repository is maintained
+
+The documents and tools here are generated from the maintainer's working copy by a build script (it also removes
+personal names and local paths). Changes go in through a pull request: the maintainer checks it, copies it into the
+sources and merges it, so it survives the next rebuild (as with pull request #1). Please do not expect a direct edit on
+the main branch to stay unless it is also in a pull request or an issue.
 
 ## Paths in this repository
 

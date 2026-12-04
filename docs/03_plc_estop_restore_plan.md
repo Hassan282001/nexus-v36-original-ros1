@@ -51,7 +51,7 @@ All arm-side writes in this path are "off" values (49-54 = 0, 42 = 0). Nothing r
 | Steering / lift contactors CR405-1 / CR405-8 | always on | switched by the PLC (registers 65 / 61) during STARTUP |
 | Drive logic (register 64) | the 2026-11-04 clip, if it is still fitted | switched by the PLC during STARTUP |
 | Stored PLC errors | E_STOP_PRESSED (Class 3) was cleared by the original start-up's reset (103 = 1) on 2026-12-01 at 19:29; the Class 2 ON_FAIL errors stay stored | expected to change once the PLC switches the power itself; read them again in R2 |
-| Manual / Auto key | Manual: the PLC's own checks are relaxed ("all system safety measures are disabled", HMI label) | Auto: the PLC is meant to drop its outputs when the computer's heartbeat (86) stops for > 500 ms (HMI text, not tested) |
+| Manual / Auto key | Manual: the PLC's own checks are relaxed ("all system safety measures are disabled", HMI label) | Auto: the PLC drops its outputs when the computer's heartbeat (86) stops: it clears bit 86.0 every 500 ms and after 4 misses DO_04 drops (V3-6 PLC program 04.07B, PROG1.txt 376-429 and 4663; the robot runs 04.06; read in the program, not tested on the robot) |
 | Our ROS 2 wheel driver | works, because the jumper powers everything | has no PLC code: something must switch 64, 65, 61 and 94 first (the original `plc_node`, or PLC support added to the driver) |
 
 ## 5. Proposed next steps
@@ -71,8 +71,9 @@ registers 4, 5 and 108, and check at the cabinet whether CR401-2A clicks and the
 Busbar 2 to ground). Pass: each E-stop opens CR401-2A and shows in the registers.
 
 **R4. Manual or Auto for the first run.** Auto turns on the PLC's heartbeat check (outputs off if the computer or
-software stops). How Auto behaves exactly needs a look at the PLC program (no V3-6 program file is on hand; only V3-1
-to V3-4 4.07B are on file; this robot runs 04.06) or a careful first try.
+software stops). How Auto behaves: the V3-6 PLC program 04.07B is on file in the project's PLC files (not in the public repository;
+`MAIN_CS_V3-6_60407B`, logic as text in `PROG1.txt`; this robot runs 04.06, one minor version older): heartbeat watchdog as in the table above. A careful
+first try is still needed.
 
 **R5. Run the original system through the PLC** with `docs/02_operating_guide.md` (steps 1-7). This
 time the PLC does the switching: in step 7 registers 64, 65, 61 go to 1, the drives precharge for real, then 94 = 1

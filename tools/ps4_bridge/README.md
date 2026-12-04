@@ -138,6 +138,27 @@ inner wheel, see the operating guide step 5b; values under 4.95 are refused), `-
 - Do not run the keyboard teleop at the same time (both publish `/nexus/key_vel`).
 - With the test jumpers fitted, only the key switch cuts power.
 
+## Changing the bridge (for developers)
+
+- **Where the logic is:** `ps4_to_fieldpc.py` holds the control logic (class `Bridge`: modes, steering targets, speed
+  levels, spin, lift requests) **and** the laptop side (controller reader, SSH + UDP link, status display, logs).
+  `ps4_bridge_ros1.py` runs inside the original container, imports `ps4_to_fieldpc.py` from `/tmp` and runs the
+  `Bridge` there, so the control keeps running smoothly through short Wi-Fi gaps. The docstrings at the top of both
+  files describe the protocol: the laptop sends raw controller state as numbered `i <seq> ...` lines over the SSH link
+  and as UDP datagrams carrying a per-session token; the field side answers with a status line 10 times a second.
+- **Python 3.8:** both files run inside the ROS Noetic container (Python 3.8). Keep them 3.8 compatible (no `match`,
+  no `X | None` types, no `str.removeprefix`); check with
+  `python3 -c "import ast; ast.parse(open('ps4_to_fieldpc.py').read(), feature_version=(3, 8))"`. Standard library
+  only on the laptop side.
+- **Test before the robot:** run the offline tests in `tests/` (`README.txt`: `test_spec.py`, `test_steer.py`,
+  `run_field.py` must all print `ALL OK`). Add a test for every new behaviour.
+- **Deploy:** nothing to install. `ps4_teleop.sh` compares the two files with the copies in the container (md5) and
+  copies them in again when they differ (to a `.new` file, then renamed), at every start.
+- **Check on the robot:** write down what the wheels and lift will do in every state (standing, driving, link gap,
+  reconnect) before coding; on the robot, record the CAN bus (operating guide Part C, step 4) and check the
+  steering targets and drive speeds in the recording, not only the bridge logs. The drive mode must change only
+  with Triangle.
+
 ## Tested
 - 2026-12-01: R2/L2 driving, Circle, PS (19:49-19:53 and 20:06 UTC, +-0.10 m/s; no drive EMCY, no CAN error).
 - 2026-12-02 on the robot, on stands, four runs (bridge logs and CAN recordings read afterwards):
